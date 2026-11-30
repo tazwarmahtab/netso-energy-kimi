@@ -1,5 +1,12 @@
 # NETSO GLASS — v3 deep dive, section by section
 
+> **Status (2026-11-26):** this is a historical decision record from the
+> 2026-10-21 pass. Line counts, bundle sizes and "seven rules" below describe
+> that moment, not the current tree. Quoted claims in the audit tables are
+> defects that were fixed; each is marked `claims-guard: allow <rule-id>` so the
+> widened claims contract can scan this file without treating an audit quote as
+> live copy. See §5 for the current rule set.
+
 **Route:** `/` — Glass v3 is the canonical homepage. The previous homepage is preserved at `/classic`; `/glass` remains an alias.
 **Date:** 2026-10-21
 **Method:** Refero Styles research → decision ledger → rebuild section by section → verification loop
@@ -88,7 +95,7 @@ Legend — **Verdict**: `KEEP` (good as is), `FIX` (right idea, wrong execution)
 | Media | 240 JPEGs (14 MB) + video, drawn to canvas | Visually strong; terrible first-paint economics. 14 MB is most of `public/` | REPLACE |
 | Headline | "Your roof. / Now an energy asset." | **The best line on the site.** Kept verbatim | KEEP |
 | Sub-copy | Financed + ৳0 CAPEX | Correct and claims-safe | KEEP |
-| Telemetry dock | Glass card: 64.8 kW, 81.4% PR | Readings look like live plant data on an uncommissioned site — a claims risk that `fix/de-risk-claims` had to patch | FIX |
+| Telemetry dock | Glass card: 64.8 kW, 81.4% PR | Readings look like live plant data on an uncommissioned site — a claims risk that `fix/de-risk-claims` had to patch | FIX  <!-- claims-guard: allow performance --> |
 | CTA | 1 primary | No second path for the visitor who wants numbers before a call | FIX |
 | Motion | Frame scrub + text reveal | Impressive, but the only motion idea on the page repeated three times | REPLACE |
 
@@ -107,7 +114,7 @@ footnote. Two CTAs: assess, or model the economics first.
 
 | Element | Current | Evaluation | Verdict |
 |---|---|---|---|
-| Items | 10 claims, 16px padding, CSS keyframes | Correct pattern. One item ("IDCOL CONCESSIONARY DEBT QUALIFIED") was an unhedged claim | FIX |
+| Items | 10 claims, 16px padding, CSS keyframes | Correct pattern. One item ("IDCOL CONCESSIONARY DEBT QUALIFIED") was an unhedged claim | FIX  <!-- claims-guard: allow idcol --> |
 | Edge treatment | Hard cut at viewport | Reads as a bug on wide screens | FIX |
 | Interaction | None | A 46s loop with no pause is hostile when it carries numbers | FIX |
 
@@ -136,7 +143,7 @@ engineering notes (attachment, structure, shading). The claim becomes checkable 
 | Structure | 220vh pinned on desktop, stacked on mobile | Justified: this is the argument of the site | KEEP (idea) |
 | Chart | SVG 25-year curves | Dense, but the axis semantics are never explained | FIX |
 | Scenario cards | Baseline / +35% / softening | Excellent — this is the Beth Doctrine made tangible | KEEP |
-| Copy | "guaranteed 30% discount floor" | "Guaranteed" needs a qualifier against the executed PPA | FIX |
+| Copy | "guaranteed 30% discount floor" | "Guaranteed" needs a qualifier against the executed PPA | FIX  <!-- claims-guard: allow guarantee --> |
 | Inputs | Sliders | No stated unit basis, so users can't sanity-check | FIX |
 
 **v3:** the **instrument**. One pane, two columns: inputs (bill size, tariff stress) and outputs
@@ -165,7 +172,7 @@ sequence is legible in three seconds instead of 3.2 screens.
 |---|---|---|---|
 | Card set | 6 objection themes | **Right content, right count.** These are the six questions a plant head actually asks | KEEP |
 | Iconography | Gold pills + dot | Generic; six identical cards flatten a hierarchy | FIX |
-| Specificity | "98% daytime load" | Unqualified performance figure → claims exposure | FIX |
+| Specificity | "98% daytime load" | Unqualified performance figure → claims exposure | FIX  <!-- claims-guard: allow performance --> |
 
 **v3:** six panes, each with a distinct line icon, a 15.5px title and 13px body. The performance
 number is reframed as a mechanism ("generation is consumed behind the meter, so storage is not
@@ -298,21 +305,27 @@ JS (initial route)         614.22 kB → 199.25 kB gzip
 JS (/classic, on demand)   694.78 kB → 171.94 kB gzip
 ```
 
-**Claims contract — what the seven rules are**
+**Claims contract — what the rules now cover (2026-11-26)**
 
-| # | Rule |
-|---|---|
-| 1 | No per-kWh / per-unit rate anywhere in source or docs |
-| 2 | IDCOL is applied-for / under appraisal, never qualified, approved or secured |
-| 3 | Performance and telemetry figures are labelled illustrative |
-| 4 | **Savings are never described as guaranteed, locked or contractually assured** |
-| 5 | **IDCOL is never described as compliant, executed or in place** |
-| 6 | Documentation carries no developer-machine absolute paths |
-| 7 | No media over 10 MB in `app/public` |
+| # | Rule | Scope |
+|---|---|---|
+| 1 | No per-kWh / per-unit rate | every published text file |
+| 2 | IDCOL financing stays hedged as applied-for / under appraisal | every published text file |
+| 3 | IDCOL is never presented as a concluded facility | every published text file |
+| 4 | Headline performance / telemetry figures carry an illustrative label | every published text file |
+| 5 | Savings and returns are never promised as fixed outcomes | every published text file |
+| 6 | Regulatory and filing statuses are hedged | every published text file |
+| 7 | First-party text carries no developer-machine absolute paths | first-party text, excluding vendored skills |
+| 8 | No media over 10 MB in `app/public` or `app/src/assets` | file sizes |
+| 9 | Scanner is stateless: a `/g` regex cannot hide a later line | self-test |
+| 10 | `claims-guard: allow <rule-id>` is scoped to one rule | self-test |
 
-Rules 4 and 5 exist because the suite passed for months while `SavingsCalculator` (embedded at
-`/calculator`) and `FeasibilityModal` (opened from every glass page) both displayed
-"30% Guaranteed". A guard that does not know the word cannot guard the claim.
+The old guard scanned only three docs plus `app/src/**/*.{ts,tsx}` and reused a
+global regex across lines, so a later matching line could be skipped. It also
+skipped any line containing a bare `claims-guard: allow`. All three holes are
+closed; the scanner now walks root docs, `docs/**`, `app/index.html`,
+`app/public/*.xml`, CSS, JS/TS files and `scripts/*.mjs`. Historical audit
+quotes opt out of exactly one named rule at a time, never a whole line.
 
 **Weight**
 
@@ -405,7 +418,7 @@ Two reusable primitives came out of this and are the reason the later pages were
 
 Porting a page did not port the components it embeds. `SavingsCalculator` sits inside `/calculator`
 and `FeasibilityModal` opens from every glass page's CTA, so both were still asserting a guaranteed
-30% — and `SavingsCalculator` opened with "executed 20-year IDCOL PPA terms" for a facility that is
+30% — and `SavingsCalculator` opened with "executed 20-year IDCOL PPA terms" for a facility that is <!-- claims-guard: allow idcol-settled -->
 applied for and under appraisal. The site contradicted itself precisely where a visitor decides.
 
 The fix is copy and identifiers only (`DISCOUNT_BASIS` instead of `GUARANTEED_SAVINGS_PERCENT`); the
@@ -419,9 +432,10 @@ punch a cream hole in the page.
 - **No duplicate CI workflow.** `cursor/platform-phase-2-baseline-8fd8` already adds
   `.github/workflows/ci.yml`; adding a second one here would conflict on merge for no gain.
 - **Claims guard was not widened during the homepage pass.** That was correct then and wrong in
-  hindsight: the guard had five rules and none of them looked for the word "guaranteed", so
-  "30% Guaranteed" stayed live in the calculator and the modal for months while the suite passed.
-  Resolved in the claims pass — see §5 — with two rules that now scan source as well as docs.
+  hindsight: the guard had five rules and none of them looked for the wording, so a fixed 30%
+  promise stayed live in the calculator and the modal for months while the suite passed.
+  Widened again on 2026-11-26 — see §5 — so the contract scans every published
+  text file, not just three docs and `app/src`.
 
 ---
 
@@ -440,6 +454,7 @@ punch a cream hole in the page.
 5. ~~**JS weight**~~ — done. Every route except `/` is a dynamic import; see §5. Remaining bulk is
    React plus framer-motion, which the glass pages genuinely use. A vendor `manualChunks` split is
    possible but buys a round trip, not a byte count.
-6. **Chunk reload guard** — `main.tsx` now listens for `vite:preloadError` and reloads once (guarded
-   by `sessionStorage`) so a visitor holding a stale `index.html` across a deploy does not hit a
-   blank route. Worth revisiting if analytics ever show it firing.
+6. **Chunk reload guard** — `main.tsx` still listens for `vite:preloadError`, but the permanent
+   session flag was replaced with a 60-second cooldown: a visitor holding a stale `index.html`
+   across two deploys can recover twice, while a persistently broken chunk cannot loop forever.
+   Worth revisiting if analytics ever show it firing.

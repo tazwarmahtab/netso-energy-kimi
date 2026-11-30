@@ -10,7 +10,6 @@ import {
 import { Panel, Reveal } from "../components/glass/primitives";
 import { GlassShell, PageCTA, PageHero, PageSection } from "../components/glass/shell";
 import { getNetsoWhatsAppUrl, WhatsAppIcon } from "../components/ui/WhatsAppIcon";
-import { recordLeadForDispatch } from "../lib/notion";
 
 /* ------------------------------------------------------------------------- */
 /*  Structure metrics — financing is under appraisal, terms are not quoted    */
@@ -141,7 +140,7 @@ export default function Partners() {
   const [company, setCompany] = useState("");
   const [track, setTrack] = useState(TRACK[0]);
   const [regions, setRegions] = useState<string[]>(["Chattogram"]);
-  const [sent, setSent] = useState(false);
+  const [prepared, setPrepared] = useState(false);
 
   const toggleRegion = (region: string) =>
     setRegions((current) =>
@@ -152,25 +151,6 @@ export default function Partners() {
     const label = CATEGORIES.find((c) => c.id === category)?.label ?? "Partner";
     return `Hello Netso, I am writing about a ${label} partnership.\n\nName: ${first} ${last}\nRole: ${title}\nEntity: ${company}\nEmail: ${email}\nPhone: ${phone}\nTrack record: ${track}\nDistricts: ${regions.join(", ") || "—"}`;
   }, [category, first, last, title, company, email, phone, track, regions]);
-
-  const dispatch = async () => {
-    try {
-      await recordLeadForDispatch({
-        contactName: `${first} ${last}`.trim() || "Partner enquiry",
-        orgName: company || "Partner enquiry",
-        email,
-        phone,
-        facilityType: "commercial",
-        roofArea: "20000",
-        monthlySpend: "500000",
-        notes: summary,
-      });
-    } catch {
-      // The local ledger keeps the lead; never block the handover.
-    }
-    setSent(true);
-    window.open(getNetsoWhatsAppUrl(summary), "_blank", "noopener,noreferrer");
-  };
 
   return (
     <GlassShell onAssess={() => setModalOpen(true)} modalOpen={modalOpen} closeModal={() => setModalOpen(false)}>
@@ -392,8 +372,8 @@ export default function Partners() {
                 Tell us how you <em>build or fund.</em>
               </h2>
               <p className="g-body mt-5 max-w-[38ch]">
-                Applications are reviewed by the origination desk. Expect a reply within two
-                working days, with a diligence pack where there is a fit.
+                Prepare a reviewable draft, then use the WhatsApp handoff to contact the
+                origination desk directly.
               </p>
 
               <div className="mt-8 space-y-3">
@@ -413,24 +393,39 @@ export default function Partners() {
 
           <Reveal delay={80}>
             <Panel className="p-6 md:p-8" variant="gold">
-              {sent ? (
-                <div className="py-12 text-center">
-                  <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
-                  <h3 className="g-display mt-4 text-[24px]">Application recorded</h3>
-                  <p className="g-body mx-auto mt-3 max-w-[42ch]">
-                    The desk has your details. If the WhatsApp handover did not open, the
-                    ledger copy is still queued for review.
+              {prepared ? (
+                <div className="py-8 text-left">
+                  <CheckCircle2 className="h-9 w-9 text-[var(--g-gold)]" aria-hidden="true" />
+                  <h3 className="g-display mt-4 text-[24px]">Partnership enquiry ready to review</h3>
+                  <p className="g-body mt-3 max-w-[52ch]">
+                    Netso has not received this enquiry. Your details were not saved on this device.
+                    Review the draft below, then choose Continue in WhatsApp and press Send in that app.
+                    Opening WhatsApp does not confirm delivery.
                   </p>
-                  <button type="button" onClick={() => setSent(false)} className="g-btn g-btn--ghost mt-7">
-                    Submit another
-                  </button>
+                  <div className="mt-6 max-h-64 overflow-y-auto rounded-xl border border-[rgba(255,250,240,0.14)] bg-black/20 p-4">
+                    <pre className="whitespace-pre-wrap break-words font-sans text-[12px] leading-relaxed text-[#fffaf0]">{summary}</pre>
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <a
+                      href={getNetsoWhatsAppUrl(summary)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="g-btn"
+                    >
+                      <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                      Continue in WhatsApp
+                    </a>
+                    <button type="button" onClick={() => setPrepared(false)} className="g-btn g-btn--ghost">
+                      Edit enquiry
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form
                   className="space-y-6"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    void dispatch();
+                    setPrepared(true);
                   }}
                 >
                   <fieldset>
@@ -524,13 +519,12 @@ export default function Partners() {
                   </fieldset>
 
                   <button type="submit" className="g-btn w-full">
-                    <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                    Submit application
+                    Review enquiry
                   </button>
 
                   <p className="text-center text-[10.5px] leading-relaxed text-[rgba(255,250,240,0.3)]">
-                    Submitting records your details for this application and opens a WhatsApp
-                    handover to the origination desk.
+                    Preparing this form does not send anything to Netso or save your details.
+                    Review the draft and use the WhatsApp handoff to send it.
                   </p>
                 </form>
               )}

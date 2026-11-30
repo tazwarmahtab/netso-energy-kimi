@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { SunMark } from "./Wordmark";
+import { openCookiePreferences } from "../lib/cookiePreferences";
 import { WhatsAppIcon, getNetsoWhatsAppUrl } from "./ui/WhatsAppIcon";
 
 const SITE = [
@@ -145,6 +146,13 @@ export default function Footer() {
           >
             Homepage →
           </a>
+          <button
+            type="button"
+            onClick={openCookiePreferences}
+            className="font-mono text-xs uppercase tracking-widest text-cream/60 underline underline-offset-4 transition-colors hover:text-gold"
+          >
+            Cookie preferences
+          </button>
           <span className="font-mono text-xs tracking-widest text-gold/70 uppercase">NETSO° • DHAKA — GAZIPUR</span>
         </div>
       </div>

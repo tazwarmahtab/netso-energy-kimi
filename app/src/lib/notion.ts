@@ -1,9 +1,11 @@
 /**
- * Netso Energy — safe lead dispatch ledger.
+ * Netso Energy — local lead-draft ledger.
  *
- * This module intentionally contains no Notion credential and never calls the
- * Notion API from browser code. A future server-side adapter can consume the
- * returned lead through a protected endpoint or an approved CRM connector.
+ * This module contains no CRM credential and calls no provider API. It only
+ * keeps a draft in this browser's localStorage so a visitor can review it
+ * before using the WhatsApp handoff. Netso receives nothing until the visitor
+ * presses Send in WhatsApp. A future server-side adapter would need its own
+ * protected endpoint and runtime-only credentials.
  */
 export interface FeasibilityLead {
   facilityType: string;
@@ -18,41 +20,43 @@ export interface FeasibilityLead {
   timestamp?: string;
 }
 
-export interface SyncResult {
-  success: boolean;
-  syncedToNotion: boolean;
+export interface LeadDraftResult {
+  storedLocally: boolean;
   message: string;
 }
 
 const LOCAL_STORAGE_KEY = "netso_feasibility_leads_ledger";
 
-function recordLeadLocally(lead: FeasibilityLead): void {
+function recordLeadLocally(lead: FeasibilityLead): boolean {
   try {
     const existing = localStorage.getItem(LOCAL_STORAGE_KEY);
     const leads: FeasibilityLead[] = existing ? JSON.parse(existing) : [];
     leads.unshift({ ...lead, timestamp: lead.timestamp || new Date().toISOString() });
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(leads));
+    return true;
   } catch (error) {
     console.warn("[Netso / Dispatch] Local lead persistence skipped:", error);
+    return false;
   }
 }
 
 /**
- * Records a lead locally for the WhatsApp-first dispatch flow.
- * Any CRM synchronization must be implemented server-side; client bundles must
- * never contain private integration credentials or call a provider API directly.
+ * Saves a local draft for the WhatsApp-first handoff. There is no CRM sync and
+ * no network request: `storedLocally` reports whether localStorage accepted the
+ * draft, and the caller must always offer the WhatsApp handoff regardless.
  */
-export async function recordLeadForDispatch(lead: FeasibilityLead): Promise<SyncResult> {
+export async function recordLeadForDispatch(lead: FeasibilityLead): Promise<LeadDraftResult> {
   const leadWithTime: FeasibilityLead = {
     ...lead,
     timestamp: lead.timestamp || new Date().toISOString(),
-    estimatedTariff: lead.estimatedTariff || "Illustrative savings versus applicable grid costs",
+    estimatedTariff: lead.estimatedTariff,
   };
-  recordLeadLocally(leadWithTime);
+  const storedLocally = recordLeadLocally(leadWithTime);
   return {
-    success: true,
-    syncedToNotion: false,
-    message: "Lead recorded in the local dispatch ledger. Continue in WhatsApp to send it to Netso.",
+    storedLocally,
+    message: storedLocally
+      ? "Draft saved on this device. Send via WhatsApp to contact Netso."
+      : "Could not save the local draft. Contact Netso directly through WhatsApp.",
   };
 }
 

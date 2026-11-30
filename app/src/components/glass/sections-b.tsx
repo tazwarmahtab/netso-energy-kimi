@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { GhostLink, GoldLink, Panel, Reveal, SectionHead } from "./primitives";
 import { useInView } from "../../hooks/useInView";
+import { openCookiePreferences } from "../../lib/cookiePreferences";
 import panels from "../../assets/panels-closeup.jpg";
 import aerial from "../../assets/neighborhood-aerial.jpg";
 
@@ -640,6 +641,13 @@ export function GlassFooter() {
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[rgba(255,250,240,0.3)]">
             © 2026 Netso Energy Ltd · Dhaka · Chattogram
           </p>
+          <button
+            type="button"
+            onClick={openCookiePreferences}
+            className="font-mono text-[10px] uppercase tracking-[0.16em] text-[rgba(255,250,240,0.55)] underline underline-offset-4 transition-colors hover:text-[var(--g-gold-hi)]"
+          >
+            Cookie preferences
+          </button>
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[rgba(255,250,240,0.3)]">
             SREDA NEM 2025 aligned · BERC tariff basis
           </p>

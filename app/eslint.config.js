@@ -21,29 +21,13 @@ export default defineConfig([
     },
   },
   {
-    // Vendored shadcn/ui primitives publish variants, hooks and components from
-    // one module on purpose (public API). Kept to an explicit file list rather
-    // than muting `src/components/ui/**`, so new primitives still get linted.
-    files: [
-      'src/components/ui/WhatsAppIcon.tsx',
-      'src/components/ui/badge.tsx',
-      'src/components/ui/button-group.tsx',
-      'src/components/ui/button.tsx',
-      'src/components/ui/form.tsx',
-      'src/components/ui/navigation-menu.tsx',
-      'src/components/ui/sidebar.tsx',
-      'src/components/ui/toggle.tsx',
-    ],
+    // WhatsAppIcon exports a URL helper alongside the component. That is a
+    // deliberate public API used by the footers and pages, not a Fast Refresh
+    // violation. The other vendored shadcn exceptions were removed together
+    // with the unused primitives on 2026-11-26.
+    files: ['src/components/ui/WhatsAppIcon.tsx'],
     rules: {
       'react-refresh/only-export-components': 'off',
-    },
-  },
-  {
-    // Embla's documented integration subscribes in an effect and mirrors the
-    // carousel API into React state; the synchronous first sync is intentional.
-    files: ['src/components/ui/carousel.tsx'],
-    rules: {
-      'react-hooks/set-state-in-effect': 'off',
     },
   },
 ])

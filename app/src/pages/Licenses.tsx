@@ -4,17 +4,17 @@ import { GlassShell, PageHero } from "../components/glass/shell";
 import { useAssessModal } from "../hooks/useAssessModal";
 
 const FILINGS = [
-  { entity: "Netso Energy Limited", authority: "RJSC", item: "Certificate of Incorporation", ref: "On file" },
-  { entity: "Netso Energy Limited", authority: "SREDA", item: "Net Metering (NEM) 2025 interconnection filings", ref: "Per site" },
-  { entity: "Netso Energy Limited", authority: "BERC", item: "Tariff & settlement compliance", ref: "Jun 2026 order" },
+  { entity: "Netso Energy Limited", authority: "RJSC", item: "Certificate of Incorporation", ref: "Company record — documentation pending verification" },
+  { entity: "Netso Energy Limited", authority: "SREDA", item: "Net Metering (NEM) 2025 interconnection filings", ref: "Per project, not yet filed" },
+  { entity: "Netso Energy Limited", authority: "BERC", item: "Tariff & settlement reference", ref: "Reference only — no order cited" },
   { entity: "Netso Energy Limited", authority: "IDCOL", item: "Concessionary project debt (SREUP window)", ref: "Under appraisal" },
-  { entity: "Netso Energy Limited", authority: "BIDA", item: "Tax holiday application", ref: "Dossier filed" },
-  { entity: "Netso Energy Limited", authority: "Evident I-TRACK", item: "I-REC registration & monetization", ref: "Workflow established" },
+  { entity: "Netso Energy Limited", authority: "BIDA", item: "Tax holiday application", ref: "Application in preparation" },
+  { entity: "Netso Energy Limited", authority: "Evident I-TRACK", item: "I-REC registration & monetization", ref: "Not yet registered" },
 ];
 
-/** Statuses that are finished read as gold; everything still in motion stays
- *  quieter so a reader can see at a glance what is closed vs. open. */
-const SETTLED = new Set(["On file", "Per site", "Workflow established"]);
+/** No filing on this register is presented as settled; every status is hedged
+ *  or explicitly open. The claims guard bans the old unqualified completion
+ *  phrasing, so all six references above carry a qualifier. */
 
 /* Each filing authority gets one line of context. This is the difference
    between a compliance table and something a lender can actually read. */
@@ -39,11 +39,11 @@ export default function Licenses() {
             Built to be <em>auditable.</em>
           </>
         }
-        lede="Netso Energy Limited operates inside Bangladesh's renewable-energy framework. Every registration, filing and programme we rely on is listed here with its current status — including the ones still open."
+        lede="Netso Energy Limited operates inside Bangladesh's renewable-energy framework. Every registration, filing and programme we rely on is listed here with a hedged status rather than a completion claim."
         meta={
           <>
-            <span className="g-chip">RJSC incorporated</span>
-            <span className="g-chip">SREDA net metering</span>
+            <span className="g-chip">Company record · documentation pending</span>
+            <span className="g-chip">NEM 2025 · per-project filings</span>
             <span className="g-chip">
               <span className="g-dot" aria-hidden="true" />
               {FILINGS.length} filings tracked
@@ -58,7 +58,7 @@ export default function Licenses() {
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[rgba(255,250,240,0.12)] pb-4">
               <p className="g-label">Filing register</p>
               <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[rgba(255,250,240,0.4)]">
-                As of October 2026
+                As of November 2026
               </p>
             </div>
           </Reveal>
@@ -87,13 +87,7 @@ export default function Licenses() {
                       {AUTHORITY_NOTE[f.authority]}
                     </p>
 
-                    <span
-                      className={`g-chip w-fit justify-self-start md:justify-self-end ${
-                        SETTLED.has(f.ref)
-                          ? "border-[rgba(198,161,91,0.42)] text-[var(--g-gold-hi)]"
-                          : "border-[rgba(255,250,240,0.18)] text-[rgba(255,250,240,0.62)]"
-                      }`}
-                    >
+                    <span className="g-chip w-fit justify-self-start md:justify-self-end border-[rgba(255,250,240,0.18)] text-[rgba(255,250,240,0.62)]">
                       {f.ref}
                     </span>
                   </div>
@@ -106,9 +100,9 @@ export default function Licenses() {
             <div className="mt-8 grid gap-6 border-t border-[rgba(255,250,240,0.1)] pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
               <p className="max-w-[64ch] font-sans text-[13px] leading-relaxed text-[rgba(255,250,240,0.45)]">
                 Filing status is provided for reference and changes as registrations are completed
-                or renewed. Items marked <em className="not-italic text-[rgba(255,250,240,0.72)]">under appraisal</em> or{" "}
-                <em className="not-italic text-[rgba(255,250,240,0.72)]">filed</em> are in progress, not
-                concluded — we do not present a pending application as an approval.
+                or renewed. Every status here is hedged — pending verification, per-project, in
+                preparation, under appraisal, or not yet registered. We do not present a pending
+                application as an approval.
               </p>
               <a
                 href="mailto:tazwar@netsoenergy.com?subject=Regulatory%20documentation%20request"

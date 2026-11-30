@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { ChevronRight } from "lucide-react";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
-import CookieBanner from "../components/CookieBanner";
 import AppMock from "../components/AppMock";
 import CTASection from "../components/CTASection";
 import { FadeUp, Stagger, StaggerItem, Words } from "../components/Reveal";
@@ -446,7 +445,6 @@ export default function Home() {
         <CTASection onOpenAssessment={() => setIsModalOpen(true)} />
       </main>
       <Footer />
-      <CookieBanner />
       <FeasibilityModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );

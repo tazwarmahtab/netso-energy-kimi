@@ -1,14 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { motion } from "framer-motion";
 import { BatteryFull, Factory, Sun, Zap } from "lucide-react";
 
 /** Animated SVG energy curve — solar bell + usage line. */
 function EnergyCurve() {
   const solar = "M0,86 C30,84 44,80 60,62 C78,42 92,20 120,14 C150,7 172,22 190,44 C206,63 216,78 240,84 C260,89 280,88 300,86";
+  // useId keeps the gradient unique if the mock is rendered more than once;
+  // strip the colons so the id is safe inside an SVG url(#...) reference.
+  const gradientId = useId().replace(/:/g, "");
   return (
     <svg viewBox="0 0 300 100" className="h-full w-full" preserveAspectRatio="none" aria-hidden="true">
       <defs>
-        <linearGradient id="solarFill" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#FCCC3C" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#F66F00" stopOpacity="0.02" />
         </linearGradient>
@@ -18,7 +21,7 @@ function EnergyCurve() {
       ))}
       <motion.path
         d={`${solar} L300,100 L0,100 Z`}
-        fill="url(#solarFill)"
+        fill={`url(#${gradientId})`}
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}

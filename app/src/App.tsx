@@ -1,15 +1,16 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router";
 import Glass from "./pages/Glass";
+import CookieBanner from "./components/CookieBanner";
 import { FloatingWhatsApp } from "./components/FloatingWhatsApp";
 
 /**
  * Route table.
  *
- * The homepage is imported eagerly — it is the one route that has to paint on
- * the first frame. Everything else is a dynamic import, which keeps Three.js
- * (used only by the archived `/classic` page), the calculator, and the long
- * copy pages out of the initial chunk.
+ * Glass is imported eagerly — it is the canonical homepage and the one route
+ * that has to paint on the first frame. Everything else is a dynamic import,
+ * which keeps Three.js (used only by the archived `/classic` page), the
+ * calculator, and the long copy pages out of the initial chunk.
  */
 const Home = lazy(() => import("./pages/Home"));
 const Product = lazy(() => import("./pages/Product"));
@@ -119,6 +120,9 @@ export default function App() {
         </Routes>
       </Suspense>
       <FloatingWhatsApp />
+      {/* Mounted once outside the route tree: the privacy policy promises the
+          notice on every route, not just the archived /classic homepage. */}
+      <CookieBanner />
     </>
   );
 }

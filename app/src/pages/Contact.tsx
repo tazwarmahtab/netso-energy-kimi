@@ -27,10 +27,12 @@ export default function ContactPage() {
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setSubmitError("");
 
     try {
       await recordLeadForDispatch({
@@ -46,9 +48,10 @@ export default function ContactPage() {
       setSubmitted(true);
     } catch (err) {
       console.error("Submission failed", err);
-      // The lead is still queued locally by the dispatch ledger, so the
-      // visitor must never see a dead end.
-      setSubmitted(true);
+      setSubmitted(false);
+      setSubmitError(
+        "Could not save the draft on this device. Please use the WhatsApp link to contact Netso directly.",
+      );
     } finally {
       setLoading(false);
     }
@@ -67,12 +70,12 @@ export default function ContactPage() {
         lede={
           <>
             Commercial structuring, utility interconnection and field engineering — one desk,
-            in Dhaka, answering within two working days.
+            in Dhaka. Reach the team directly through the WhatsApp handoff below.
           </>
         }
         actions={
           <>
-            <a href="#dispatch" className="g-btn">
+            <a href="#enquiry" className="g-btn">
               Request a briefing
             </a>
             <a
@@ -92,7 +95,7 @@ export default function ContactPage() {
           <>
             <span className="g-chip">
               <span className="g-dot" aria-hidden="true" />
-              Response under 48 hours
+              WhatsApp handoff available
             </span>
             <span className="g-chip">Mutual NDA on request</span>
           </>
@@ -136,8 +139,8 @@ export default function ContactPage() {
                     </a>
                   </Row>
 
-                  <Row icon={<Clock className="h-4 w-4" />} label="Response">
-                    Under 48 hours, including a preliminary roof-shadow read.
+                  <Row icon={<Clock className="h-4 w-4" />} label="Direct line">
+                    Use the WhatsApp handoff to reach the origination desk.
                   </Row>
                 </div>
 
@@ -171,15 +174,25 @@ export default function ContactPage() {
 
           {/* Dispatch form */}
           <Reveal delay={60}>
-            <Panel className="p-6 md:p-9" variant="gold" id="dispatch">
+            <Panel className="p-6 md:p-9" variant="gold" id="enquiry">
               {submitted ? (
                 <div className="py-10 text-center">
                   <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
-                  <h3 className="g-display mt-4 text-[24px]">Request recorded</h3>
+                  <h3 className="g-display mt-4 text-[24px]">Enquiry ready to send</h3>
                   <p className="g-body mx-auto mt-3 max-w-[42ch]">
-                    Your facility parameters are queued for the desk. Tazwar Mahtab or an
-                    origination director will respond within 24–48 hours.
+                    Your details have been saved on this device only. They have not been sent to
+                    Netso. Open WhatsApp below and send the prepared message to complete your enquiry.
                   </p>
+                  <a
+                    href={getNetsoWhatsAppUrl(
+                      `Rooftop assessment enquiry\nName: ${name}\nOrganisation: ${orgName}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="g-btn mt-7"
+                  >
+                    Send enquiry via WhatsApp
+                  </a>
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
@@ -275,18 +288,19 @@ export default function ContactPage() {
                     />
                   </div>
 
+                  {submitError && <p role="alert" className="text-sm text-red-300">{submitError}</p>}
                   <button
                     type="submit"
                     disabled={loading}
                     className="g-btn w-full disabled:opacity-50"
                   >
                     <Send className="h-4 w-4" />
-                    {loading ? "Sending…" : "Dispatch feasibility request"}
+                    {loading ? "Saving draft…" : "Save draft and continue"}
                   </button>
 
                   <p className="text-center text-[10.5px] leading-relaxed text-[rgba(255,250,240,0.3)]">
-                    Submitting records your details for this enquiry only. Nothing is shared
-                    with third parties.
+                    This form saves a local draft only. To contact Netso, complete the WhatsApp
+                    handoff on the next screen.
                   </p>
                 </form>
               )}
