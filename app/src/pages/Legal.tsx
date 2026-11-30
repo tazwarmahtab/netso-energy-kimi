@@ -11,7 +11,7 @@ const PRIVACY: Section[] = [
     h: "1. Information we collect",
     body: [
       "We collect information you provide directly — such as your name, company, address, email, phone number, and facility energy-usage details — when you request an assessment, sign a PPA with Netso, or contact us.",
-      "We also collect usage data about how you interact with our site and monitoring platforms, including device information, log data, and cookies, to operate and improve our services.",
+      "We do not set analytics or advertising cookies. We store a cookie-notice preference and, if you start an assessment or contact form, a draft of the details you entered in this browser's local storage.",
     ],
   },
   {
@@ -31,7 +31,7 @@ const PRIVACY: Section[] = [
   {
     h: "4. Cookies",
     body: [
-      "We use cookies to run this site, understand how it is used, and improve your experience. You can accept, reject, or customize non-essential cookies at any time through the banner on this site.",
+      "We use no non-essential cookies. A notice shown on your first visit records your preference locally, and you can reopen it at any time from the footer of any page.",
     ],
   },
   {
@@ -64,7 +64,7 @@ const TERMS: Section[] = [
   {
     h: "3. Savings",
     body: [
-      "Savings figures — including '28–35%' — are estimates based on current BERC tariff schedules and modeled system performance. Actual savings vary with weather, consumption, and utility pricing, and are guaranteed only where expressly stated in your agreement.",
+      "Any savings illustration on this site is modelled, not a contractual outcome. Actual results vary with weather, consumption, system output and utility pricing. Your executed agreement sets the commercial terms; this site does not promise a particular saving.",
     ],
   },
   {

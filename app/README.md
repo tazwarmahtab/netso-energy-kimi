@@ -1,73 +1,25 @@
-# React + TypeScript + Vite
+# Netso Energy web app
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Vite + React + TypeScript SPA. Run every command from this directory.
 
-Currently, two official plugins are available:
+| Command | What it does |
+| :--- | :--- |
+| `npm ci` | clean install from `package-lock.json` |
+| `npm run dev` | dev server on `http://localhost:3000/` |
+| `npm run build` | `tsc -b && vite build` → `dist/` |
+| `npm run lint` | ESLint flat config |
+| `npm test` | `node --test scripts/*.test.mjs` — claims, lead-handoff, route/sitemap, consent and dev-server contracts |
+| `npm run verify:routes` | HTTP smoke test against `BASE_URL` (defaults to the local dev server; start `npm run dev` first) |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+`vite.config.ts` binds to `0.0.0.0` on port 3000 with an explicit Host
+allowlist (`.e2b.app` for preview proxies) instead of accepting any Host
+header. `src/main.tsx` → `src/App.tsx` is the entry and route table.
 
-## React Compiler
+`src/components/ui/` contains only the two primitives actually imported
+(`WhatsAppIcon.tsx` and `liquid-metal-button.tsx`). `components.json` remains
+as configuration; before regenerating a shadcn/ui primitive, restore the `cn`
+helper at `src/lib/utils.ts` (removed with the unused primitives).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+See the root `README.md` for ground truth, routes, lead-capture behaviour and
+the claims guard; `app/scripts/claims-contract.test.mjs` scans published text
+across the whole repository, not just this folder.

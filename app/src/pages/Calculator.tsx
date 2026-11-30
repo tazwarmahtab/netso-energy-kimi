@@ -18,7 +18,7 @@ const NOTES = [
   {
     icon: Lock,
     t: "Nothing leaves the browser",
-    d: "The calculation runs locally. Your figures are only sent if you choose to dispatch them to the assessment desk.",
+    d: "The calculation runs locally. Your figures are only sent if you choose the WhatsApp handoff to the assessment desk.",
   },
 ];
 

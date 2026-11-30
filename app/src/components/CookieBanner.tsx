@@ -1,36 +1,46 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router";
+import { OPEN_COOKIE_PREFERENCES_EVENT } from "../lib/cookiePreferences";
 
 const KEY = "netso-cookie-consent";
 
-function hasStoredConsent() {
+function hasStoredChoice() {
   try {
     return Boolean(localStorage.getItem(KEY));
   } catch {
-    // Storage blocked (private mode): treat as "no consent yet" and prompt.
+    // Storage blocked (private mode): treat as "no choice yet" and prompt.
     return false;
   }
 }
 
+/**
+ * A single, site-wide notice. It describes what this build actually stores:
+ * a local preference and any assessment-form draft. There is no analytics or
+ * advertising cookie, so the old "Accept / Reject / Customize" categories were
+ * controls for scripts that do not exist.
+ */
 export default function CookieBanner() {
-  // Resolve the stored preference once, during the first render, so the effect
-  // only schedules the reveal timer.
-  const [shouldPrompt] = useState(() => !hasStoredConsent());
   const [visible, setVisible] = useState(false);
-  const [customize, setCustomize] = useState(false);
 
   useEffect(() => {
-    if (!shouldPrompt) return;
-    const t = setTimeout(() => setVisible(true), 1200);
-    return () => clearTimeout(t);
-  }, [shouldPrompt]);
+    let revealTimer: number | undefined;
+    if (!hasStoredChoice()) {
+      revealTimer = window.setTimeout(() => setVisible(true), 1200);
+    }
+    const reopen = () => setVisible(true);
+    window.addEventListener(OPEN_COOKIE_PREFERENCES_EVENT, reopen);
+    return () => {
+      if (revealTimer !== undefined) window.clearTimeout(revealTimer);
+      window.removeEventListener(OPEN_COOKIE_PREFERENCES_EVENT, reopen);
+    };
+  }, []);
 
-  const choose = (v: string) => {
+  const storeChoice = (value: string) => {
     try {
-      localStorage.setItem(KEY, v);
+      localStorage.setItem(KEY, value);
     } catch {
-      /* private mode */
+      /* private mode: the notice simply stays dismissed for this page view */
     }
     setVisible(false);
   };
@@ -39,6 +49,10 @@ export default function CookieBanner() {
     <AnimatePresence>
       {visible && (
         <motion.div
+          role="dialog"
+          aria-label="Cookie notice"
+          aria-modal="false"
+          aria-live="polite"
           className="fixed inset-x-0 bottom-0 z-[60] px-4"
           style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
           initial={{ y: 120, opacity: 0 }}
@@ -48,44 +62,29 @@ export default function CookieBanner() {
         >
           <div className="glass-chip-light mx-auto max-w-3xl rounded-2xl p-5 shadow-2xl md:p-6">
             <p className="text-[14px] leading-relaxed text-ink/80">
-              We use cookies to run this site, understand how it is used, and improve your experience.
-              Read our{" "}
+              We store a cookie-notice preference and, if you start an assessment or contact form,
+              a draft of your details in this browser&apos;s local storage. We do not set analytics or
+              advertising cookies, and form details are not sent to Netso unless you choose the
+              WhatsApp handoff. Read our{" "}
               <Link to="/legal/privacy-policy" className="font-medium text-ink underline underline-offset-2">
                 privacy policy
               </Link>
               .
             </p>
-            {customize && (
-              <div className="mt-4 grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-4">
-                {["Essential", "Analytics", "Preferences", "Marketing"].map((c, i) => (
-                  <label
-                    key={c}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border border-ink/10 px-3 py-2"
-                  >
-                    <input type="checkbox" defaultChecked={i === 0} disabled={i === 0} className="accent-orange" />
-                    {c}
-                  </label>
-                ))}
-              </div>
-            )}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
-                onClick={() => choose("accepted")}
+                type="button"
+                onClick={() => storeChoice("essential")}
                 className="h-11 rounded-full bg-ink px-6 text-[14px] font-semibold text-cream transition-transform hover:scale-[1.03] active:scale-[0.97]"
               >
-                Accept
+                Got it
               </button>
               <button
-                onClick={() => choose("rejected")}
+                type="button"
+                onClick={() => setVisible(false)}
                 className="h-11 rounded-full border border-ink/20 px-6 text-[14px] font-semibold text-ink transition-colors hover:bg-ink/5"
               >
-                Reject
-              </button>
-              <button
-                onClick={() => (customize ? choose("custom") : setCustomize(true))}
-                className="h-11 rounded-full px-5 text-[14px] font-medium text-ink/60 underline-offset-2 hover:underline"
-              >
-                {customize ? "Save choices" : "Customize"}
+                Close
               </button>
             </div>
           </div>

@@ -1,31 +1,18 @@
-Using Node.js 20, Tailwind CSS v3.4.19, and Vite v7.2.4
+# Generator metadata (historical)
 
-Tailwind CSS has been set up with the shadcn theme
+This file records the starter scaffold that produced `app/`. It is not a
+current setup guide — see the root `README.md` for the supported Node version,
+commands and route table, and `app/README.md` for app-local scripts.
 
-Setup complete: /mnt/agents/output/app
+- Current toolchain: `app/package.json` and `app/package-lock.json`.
+- Build output: `app/dist/` (generated, gitignored).
+- Dev server: `app/vite.config.ts` — port 3000, bound to `0.0.0.0` with an explicit Host allowlist.
+- UI primitives: `app/src/components/ui/` now holds only `WhatsAppIcon.tsx` and
+  `liquid-metal-button.tsx`; the other vendored shadcn files and their
+  `src/lib/utils.ts` helper were unused and removed on 2026-11-26.
+  `app/components.json` remains as configuration; restore the `cn` helper
+  before regenerating a primitive.
+- Sitemap: `app/public/sitemap.xml`; `app/scripts/route-contract.test.mjs`
+  keeps it in sync with `app/src/App.tsx`.
 
-Components (40+):
-  accordion, alert-dialog, alert, aspect-ratio, avatar, badge, breadcrumb,
-  button-group, button, calendar, card, carousel, chart, checkbox, collapsible,
-  command, context-menu, dialog, drawer, dropdown-menu, empty, field, form,
-  hover-card, input-group, input-otp, input, item, kbd, label, menubar,
-  navigation-menu, pagination, popover, progress, radio-group, resizable,
-  scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner,
-  spinner, switch, table, tabs, textarea, toggle-group, toggle, tooltip
-
-Usage:
-  import { Button } from '@/components/ui/button'
-  import { Card, CardHeader, CardTitle } from '@/components/ui/card'
-
-Structure:
-  src/sections/        Page sections
-  src/hooks/           Custom hooks
-  src/types/           Type definitions
-  src/App.css          Styles specific to the Webapp
-  src/App.tsx          Root React component
-  src/index.css        Global styles
-  src/main.tsx         Entry point for rendering the Webapp
-  index.html           Entry point for the Webapp
-  tailwind.config.js   Configures Tailwind's theme, plugins, etc.
-  vite.config.ts       Main build and dev server settings for Vite
-  postcss.config.js    Config file for CSS post-processing tools
+No developer-machine paths or private credentials belong in this repository.

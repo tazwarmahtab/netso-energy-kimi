@@ -2,6 +2,11 @@
 
 ## Purpose
 
+> **Status (2026-11-26):** these sequences are reference/illustrative assets used
+> only by the archived `/classic` homepage. The canonical `/` route uses still
+> imagery. Nothing here is evidence of a commissioned Netso site or a measured
+> performance result.
+
 The homepage is treated as one continuous visual narrative. Every visual asset has an explicit semantic role and evidence state. A section may introduce a visual, transform it, abstract it, or provide evidence about it. It should not introduce an unrelated visual merely for decoration.
 
 ## Representative asset observations

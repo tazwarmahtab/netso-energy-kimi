@@ -8,7 +8,7 @@ interface SavingsCalculatorProps {
 }
 
 const FACILITY_TYPES = [
-  { id: "rmg", label: "RMG & Textile Mill", icon: Factory, note: "Peak daytime matching (98%)" },
+  { id: "rmg", label: "RMG & Textile Mill", icon: Factory, note: "Illustrative peak daytime matching (98%)" },
   { id: "pharma", label: "Pharma & Chemical", icon: Building2, note: "Clean room climate offset" },
   { id: "commercial", label: "Institutional Campus", icon: Landmark, note: "Daytime academic & admin load" },
 ];
@@ -71,12 +71,12 @@ export default function SavingsCalculator({ onOpenAssessment }: SavingsCalculato
     `📈 *PROJECTED CASH SAVINGS:*\n` +
     `• Estimated Monthly Savings: ${formatBDT(monthlySavings)} / month\n` +
     `• Estimated Annual Savings: ${formatBDT(annualSavings)} / year\n` +
-    `• 20-Year Cumulative Savings: ${formatBDT(twentyYearSavings)} (Hedged)\n\n` +
-    `🌱 *ESG & BUYER COMPLIANCE (EU CBAM & HIGG):*\n` +
+    `• 20-Year Cumulative Savings: ${formatBDT(twentyYearSavings)} (illustrative)\n\n` +
+    `🌱 *ESG & BUYER REPORTING (EU CBAM & HIGG):*\n` +
     `• Annual Clean Generation: ${(annualGenerationKwh / 1000).toFixed(0)} MWh\n` +
     `• Avoided Carbon Emissions: ${co2AvoidedTonnes} tonnes CO₂ / year\n` +
     `────────────────────────────────────────\n` +
-    `Tazwar, please share a PPA term sheet for review and dispatch satellite shadow profiling for our facility.`;
+    `Tazwar, please share a PPA term sheet for review and arrange a site-specific rooftop assessment.`;
 
   const handleCopyMemo = async () => {
     try {
@@ -263,7 +263,7 @@ export default function SavingsCalculator({ onOpenAssessment }: SavingsCalculato
                     {formatBDT(twentyYearSavings)}
                   </p>
                   <p className="mt-2 text-xs text-sage">
-                    Hedged against future utility tariff hikes over 20 years.
+                    Modelled against future utility tariff hikes over 20 years.
                   </p>
                 </div>
               </div>
@@ -365,7 +365,7 @@ export default function SavingsCalculator({ onOpenAssessment }: SavingsCalculato
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2.5 rounded-full border border-emerald-500/50 bg-emerald-500/15 px-4 py-3 font-mono text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-sm shadow-emerald-500/20"
-                  title="Forward this verified calculation to Tazwar Mahtab on WhatsApp"
+                  title="Forward this illustrative calculation to Tazwar Mahtab on WhatsApp"
                 >
                   <WhatsAppIcon className="h-4 w-4 shrink-0" />
                   <span>Forward to WhatsApp</span>
@@ -373,7 +373,7 @@ export default function SavingsCalculator({ onOpenAssessment }: SavingsCalculato
 
                 {/* 3. Primary Liquid Metal Assessment CTA */}
                 <LiquidMetalButton
-                  label="Lock In 30% Savings"
+                  label="Request assessment"
                   onClick={onOpenAssessment}
                 />
               </div>

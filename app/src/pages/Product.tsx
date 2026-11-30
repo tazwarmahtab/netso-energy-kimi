@@ -72,9 +72,9 @@ const HW = [
     t: "Huawei SUN2000 smart string inverters",
     c: "Grid-tied multi-MPPT industrial string inverters synchronise generation with the incoming utility feeder, with arc-fault interruption on every string.",
     points: [
-      "Multi-MPPT architecture, up to 98.8% European efficiency",
+      "Multi-MPPT architecture, illustrative up to 98.8% European efficiency",
       "AFCI arc-fault interruption inside 0.5 seconds",
-      "SREDA Net Metering (NEM 2025) compliant bidirectional interface",
+      "SREDA Net Metering (NEM 2025) aligned bidirectional interface — subject to per-site approval",
       "IP66 cast-aluminium enclosure for subtropical humidity",
     ],
     img: inverters,
@@ -120,7 +120,7 @@ const ROWS = [
 
 const KPIS = [
   { icon: Activity, label: "Active generation", value: "64.8 kW", note: "sample read-out" },
-  { icon: Gauge, label: "Performance ratio", value: "81.4%", note: "vs 78% design basis" },
+  { icon: Gauge, label: "Performance ratio", value: "81.4%", note: "Illustrative sample vs 78% design basis" },
   { icon: Zap, label: "Today's generation", value: "394.2 kWh", note: "irradiance 5.4 kWh/m²" },
   { icon: ShieldCheck, label: "Grid displacement", value: "−30.0%", note: "discount basis" },
   { icon: Cpu, label: "String balance", value: "10 / 10", note: "MPPTs nominal" },

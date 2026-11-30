@@ -22,6 +22,16 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
   const [syncFeedback, setSyncFeedback] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  const handoffMessage =
+    `Rooftop assessment enquiry\n` +
+    `Name: ${contactName}\n` +
+    `Organisation: ${orgName}\n` +
+    `Email: ${email}\n` +
+    `Phone: ${phone}\n` +
+    `Facility: ${facilityType}\n` +
+    `Estimated roof area (sq ft): ${roofArea}\n` +
+    `Estimated monthly electricity bill (BDT): ${monthlySpend}`;
+
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Close on Escape key
@@ -67,13 +77,9 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
         email,
         phone,
       });
-      setSyncFeedback(
-        res.syncedToNotion
-          ? "Ready for Netso dispatch"
-          : "Logged to Netso Dispatch Ledger"
-      );
+      setSyncFeedback(res.message);
     } catch {
-      setSyncFeedback("Logged to Netso Dispatch Ledger");
+      setSyncFeedback("Could not save the local draft. Contact Netso directly through WhatsApp.");
     } finally {
       setIsSubmitting(false);
       setIsSubmitted(true);
@@ -128,10 +134,10 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
                 <h2 id="modal-title" className="mt-2 font-display text-2xl font-bold text-warm md:text-3xl">
                   {step === 1 && "Select Facility Category"}
                   {step === 2 && "Rooftop & Power Usage"}
-                  {step === 3 && "Where should we send the audit?"}
+                  {step === 3 && "How should we reach you?"}
                 </h2>
                 <p className="mt-1 text-xs text-sage">
-                  Netso engineering conducts instant satellite shadow profiling at zero cost.
+                  Your answers stay in this browser until you send them to us through WhatsApp.
                 </p>
 
                 {/* Step Indicator */}
@@ -304,23 +310,23 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
                           {isSubmitting ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
-                              <span>Preparing secure dispatch...</span>
+                              <span>Saving draft...</span>
                             </>
                           ) : (
                             <>
-                              <span>Dispatch Satellite Feasibility Audit</span>
+                              <span>Save draft and review</span>
                               <CheckCircle2 className="h-4 w-4" />
                             </>
                           )}
                         </button>
                       </div>
 
-                      {/* Touchpoint 3: Instant Bill Snapshot via WhatsApp */}
+                      {/* Optional WhatsApp bill-detail handoff */}
                       <div className="mt-2 text-center">
                         <div className="relative flex py-2 items-center">
                           <div className="flex-grow border-t border-warm/10" />
                           <span className="flex-shrink mx-3 font-mono text-[10px] uppercase tracking-wider text-warm/40">
-                            or instant bill snapshot
+                            or send bill details directly
                           </span>
                           <div className="flex-grow border-t border-warm/10" />
                         </div>
@@ -333,7 +339,7 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
                           className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 py-2.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20 transition-all"
                         >
                           <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                          <span>WhatsApp Utility Bill Photo Directly</span>
+                          <span>Send bill details on WhatsApp</span>
                         </a>
                       </div>
                     </div>
@@ -347,7 +353,7 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
                   <CheckCircle2 className="h-9 w-9" />
                 </div>
                 <h3 className="mt-4 font-display text-2xl font-bold text-warm">
-                  Feasibility Request Dispatched
+                  Enquiry ready to send
                 </h3>
                 {syncFeedback && (
                   <div className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 font-mono text-[11px] text-gold">
@@ -356,7 +362,8 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
                   </div>
                 )}
                 <p className="mt-3 text-sm text-sage">
-                  Thank you, <strong className="text-warm">{contactName}</strong>. Netso’s engineering team has initiated satellite shadow and azimuth profiling for <strong className="text-warm">{orgName}</strong>.
+                  Netso has not received this enquiry yet. Review the details, then use the
+                  WhatsApp handoff below to send them to the origination desk.
                 </p>
 
                 <div className="mt-6 rounded-2xl border border-gold/30 bg-forest/80 p-4 text-left font-mono text-xs">
@@ -368,27 +375,29 @@ export default function FeasibilityModal({ isOpen, onClose }: FeasibilityModalPr
                     <span className="text-warm/60">Estimated Roof Area:</span>
                     <span className="font-bold text-warm">{Number(roofArea).toLocaleString()} sq ft</span>
                   </div>
+                  <div className="flex justify-between border-b border-warm/10 py-1.5">
+                    <span className="text-warm/60">Contact:</span>
+                    <span className="font-bold text-warm">{contactName} · {phone}</span>
+                  </div>
                   <div className="flex justify-between py-1.5">
-                    <span className="text-warm/60">Savings basis:</span>
-                    <span className="font-bold text-emerald-400">30% discount · modelled</span>
+                    <span className="text-warm/60">Monthly grid spend:</span>
+                    <span className="font-bold text-warm">BDT {monthlySpend}</span>
                   </div>
                 </div>
 
                 <p className="mt-4 text-xs text-warm/60">
-                  Our engineering team will contact you via WhatsApp at <strong className="text-warm">{phone}</strong> with your 3D solar model within 48 hours.
+                  Opening WhatsApp does not confirm delivery — press Send in that app to contact Netso.
                 </p>
 
                 <div className="mt-6 flex flex-col sm:flex-row gap-3">
                   <a
-                    href={getNetsoWhatsAppUrl(
-                      `Hi Tazwar, I just dispatched the feasibility request for ${orgName || "our facility"} on the site. Sending our electricity bill photo here for priority review.`
-                    )}
+                    href={getNetsoWhatsAppUrl(handoffMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex flex-1 items-center justify-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/15 py-3 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition-all shadow-sm"
                   >
                     <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                    <span>WhatsApp Tazwar for Priority Review</span>
+                    <span>Open WhatsApp draft</span>
                   </a>
                   <button
                     onClick={onClose}
