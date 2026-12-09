@@ -1,0 +1,135 @@
+# Sites live audit — 2026-12-10
+
+Scope: read-only real-browser audit of the live ChatGPT Sites deployment,
+plus the Phase 1 candidate fixes listed at the end. No live-site, deploy,
+merge-to-master, or indexing changes were made.
+
+- Live base: https://netso-cinematic-review-oct23.taz-buildz.chatgpt.site/
+- Local migration source: `netso-v60-integrated-candidate` (branch
+  `work/netso-v60-integrated-candidate`); `app/src/App.tsx` serves `Glass`
+  at `/`. Legacy `Home`/`CanvasHero` code is preserved but not publicly
+  routable (see `Glass.tsx` header).
+- Method: Chromium via agent-browser 0.43.0 (session
+  `netso-audit-a6e4615a97ca`, closed after audit), desktop 1440x900 and
+  mobile 390x844. Personal contact details redacted during extraction.
+  Text/metadata/DOM evidence, not legal review.
+- Evidence: `verification/evidence-2026-12-10/` (MD5s below).
+
+## P0-01 Homepage fallback: NOT reproduced
+
+The 2026-11-09 TinyFish fetch returned "This page couldn't load" for `/`.
+In a real browser today `/` renders fully: approved H1 "Your roof. A new
+energy asset.", cinematic canvas advances on scroll, navigation and CTAs
+present. Session network: 389 requests, 0 non-200, 0 failures; console
+produced no output. Cloudflare challenge scripts are served and pass in a
+real browser, consistent with an automated-fetch-only failure on 2026-11-09.
+Caveat: single headless run per viewport, not continuous monitoring.
+
+## P0-02 Legal entity: appears resolved on live
+
+Every audited route's rendered DOM at load contains "Transo" (legal pages:
+"TRANSO LTD, TRADING AS NETSO ENERGY", updated October 22, 2026) and zero
+occurrences of "Netso Energy Limited" or standalone "Netso Energy Ltd".
+Caveat: routes were not scrolled to lazy footers; a full scroll-through
+copy audit remains a pre-launch gate.
+
+## Routes audited (all rendered, distinct titles)
+
+`/` (homepage), `/contact`, `/request-assessment`, `/solutions`,
+`/capex`, `/opex`, `/how-it-works`, `/calculator`, `/home-pergola`,
+`/about`, `/partners`, `/licenses`, `/insights`, `/careers`,
+`/legal/terms-of-service`, `/legal/privacy-policy`.
+
+Three routes initially matched a naive fallback regex (`/calculator`,
+`/licenses`, `/legal/terms-of-service`) — false positives: genuine content
+containing "This page..." (e.g. "This page does not attest to any
+registration, licence, approval or lender commitment.").
+
+Homepage accessibility basics at load: 33 headings, 16 images with
+0 missing alt attributes, 14 buttons. Daylight/Dusk toggle correctly flips
+`aria-pressed`. Mobile: no horizontal overflow at 390px, hamburger nav,
+hero wraps correctly (`home-390-ready.png`).
+
+## Metadata and indexing (environment distinction — decision)
+
+- Live preview tenant: `<title>`/OG "Your roof. An energy asset. | Netso
+  Energy" (mismatches the approved on-page hero "A new energy asset."),
+  `noindex,follow`, `robots.txt` Disallow `/`, `sitemap.xml` present but
+  empty, no `og:image`, `twitter:card=summary`. Correct posture for a
+  preview host; do not index the tenant.
+- Candidate (production `netsoenergy.com` per its own `robots.txt`):
+  indexable `Allow: /` with a populated sitemap. Keep this distinction:
+  flip indexing per environment at launch, never by copying preview
+  `noindex` into production source or vice versa.
+
+## Performance observations
+
+Headless desktop, single run: DOMContentLoaded 9.4s, load 14.6s. Largest
+transfer: hero `preview-native.bin` 1,925KB; JS bundle 607KB raw
+(199KB transferred). On mobile the `#netso-boot` loader was still covering
+the screen after hero DOM text existed (`home-390-top.png`, 3,288B) and
+cleared once media was ready (`home-390-ready.png`). Treat headless
+timings as directional; set a real perf budget before launch optimisation
+(hero media weight first).
+
+## Provenance
+
+Live build matches no local tree's `index.html` exactly (title, theme,
+boot loader, fonts, noindex). The candidate `Glass` homepage is nevertheless
+the faithful local port: its H1 and subcopy match the live hero verbatim
+(`app/src/components/glass/sections-a.tsx`). Live source of truth remains
+the ChatGPT Sites workspace; candidate trees are migration sources.
+
+## Phase 1 changes made in this candidate (2026-12-10)
+
+1. `app/index.html`: `<title>` and `og:title` aligned to the approved hero
+   ("Your roof. A new energy asset. | Netso Energy"); description and
+   `og:description` aligned to the captured live meta; added
+   `twitter:title`/`twitter:description`; `og:image` made absolute
+   (`https://netsoenergy.com/netso-mark.png`, domain from candidate
+   `robots.txt`). The live tenant's mismatched `<title>` cannot be fixed
+   from here — it needs the Sites source export.
+2. `app/public/sitemap.xml`: added canonical `/solutions`, `/capex`,
+   `/opex`, `/home-pergola` from the candidate router (`App.tsx`); aliases
+   `/glass`, `/homes`, `/support`, `/classic` deliberately excluded.
+   `lastmod` 2026-12-10 only where content changed/was added. XML parses;
+   16 URLs.
+3. This audit and its screenshots.
+
+Verification: `npm ci` (lockfile; `node_modules` was empty in this tree —
+pre-existing, unrelated to the edits), `npm test` 17/17 pass,
+`node --test verification/*.test.mjs` 25/25 pass, `npm run build` passes
+(21.7s; pre-existing >500KB chunk warning on the main bundle). Dist output
+verified for new title/OG/sitemap. `npm ci` reported 3 audit
+vulnerabilities (1 low, 1 high, 1 critical) — triage separately, not fixed
+here.
+
+## Backlog (prioritised)
+
+- P0: Export/recover live Sites source; fix live `<title>` mismatch there
+  or cut over to candidate deployment under the release gates in
+  `SITES-ROUTE-AUDIT-2026-11-09.md`.
+- P0: Candidate router lacks live routes `/how-it-works` and
+  `/request-assessment` — port or explicitly redirect; do not silently 404.
+- P0: Public `/brand` route still presents "Your roof. Now an energy
+  asset." as the sample/framing (`app/src/pages/Brand.tsx`) — brand
+  authority decision vs. approved hero; annotate or update.
+- P1: Proper 1200x630 `og:image` asset (mark is a placeholder; live has
+  none and uses `twitter:card=summary`).
+- P1: Perf budget: hero media (live 1.9MB bin; candidate main chunk 675KB
+  / 220KB gzip) and mobile boot-loader duration.
+- P1: Canonical trailing-slash policy on the production host (candidate
+  sitemap is slash-less; Sites canonicalises with trailing slash).
+- P1: Scroll-through legal/copy audit per route (P0-02 residual) and
+  calculator test-first math (existing P0-04).
+- P1: Triage `npm audit` findings from the 2026-12-10 install.
+
+Release gates unchanged: no publish or merge to master without verified
+browser parity, independent tests, and explicit release approval.
+
+## Evidence MD5s
+
+- `home-1440-top.png` 2f338860bee4b62a86607fb6718a414e
+- `home-1440-scrolled.png` 97a88fbd9b0e7702d041c8f59a2633c8
+- `home-390-ready.png` 6a42dcd79a23a7d386e27721e8931a1c
+- `home-390-top.png` (boot-loader frame) 20026b51789ed90d0b4c29e6edea09f0
