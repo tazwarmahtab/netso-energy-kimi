@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Staging-only, read-only Netso route observatory. Node >=20. No credentials or form submissions.
 const base = process.env.NETSO_STAGING_URL || 'https://netso-energy-kimi-preview.vercel.app';
-const routes = ['/', '/solutions', '/capex', '/opex', '/homes', '/calculator', '/contact'];
+const routes = ['/', '/solutions', '/capex', '/opex', '/homes', '/how-it-works', '/request-assessment', '/calculator', '/contact'];
 const results = [];
 for (const route of routes) {
   const started = Date.now();

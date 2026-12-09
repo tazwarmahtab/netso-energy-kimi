@@ -533,6 +533,8 @@ export function GlassFooter() {
               h: "Platform",
               links: [
                 { label: "Product", to: "/product" },
+                { label: "How it works", to: "/how-it-works" },
+                { label: "Request assessment", to: "/request-assessment" },
                 { label: "Calculator", to: "/calculator" },
                 { label: "Brand", to: "/brand" },
                 { label: "Support", to: "/support" },

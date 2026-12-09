@@ -8,7 +8,7 @@ let chromium;
 try { ({ chromium } = await import('playwright')); }
 catch { console.error('BLOCKED: Playwright is not installed. Run npm ci, then npm run test:browser:install.'); process.exit(2); }
 const base = process.env.NETSO_STAGING_URL || 'https://netso-energy-kimi-preview.vercel.app';
-const routes = ['/', '/solutions', '/capex', '/opex', '/homes', '/calculator', '/contact'];
+const routes = ['/', '/solutions', '/capex', '/opex', '/homes', '/how-it-works', '/request-assessment', '/calculator', '/contact'];
 const widths = [360,390,768,1440];
 const out = resolve(process.env.NETSO_QA_OUTPUT || 'verification-results/browser');
 await mkdir(out, {recursive:true});

@@ -18,7 +18,12 @@ const FIELD =
 
 const LABEL = "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-[rgba(255,250,240,0.55)]";
 
-export default function ContactPage() {
+export default function ContactPage({
+  variant = "contact",
+}: {
+  variant?: "contact" | "assessment";
+}) {
+  const isAssessment = variant === "assessment";
   const [modalOpen, setModalOpen] = useState(false);
   const [name, setName] = useState("");
   const [orgName, setOrgName] = useState("");
@@ -60,35 +65,54 @@ export default function ContactPage() {
     <GlassShell onAssess={() => setModalOpen(true)} modalOpen={modalOpen} closeModal={() => setModalOpen(false)}>
       <PageHero
         compact
-        eyebrow="Origination & operations desk"
+        eyebrow={isAssessment ? "Rooftop assessment" : "Origination & operations desk"}
         title={
-          <>
-            A direct line to the <em>people who build it.</em>
-          </>
+          isAssessment ? (
+            <>
+              Request Your <em>Roof Assessment.</em>
+            </>
+          ) : (
+            <>
+              A direct line to the <em>people who build it.</em>
+            </>
+          )
         }
         lede={
-          <>
-            Commercial structuring, utility interconnection and field engineering — one desk,
-            with project-specific follow-up after your enquiry is received.
-          </>
+          isAssessment ? (
+            <>
+              Tell us about your roof. Review your request, then send it to Netso through
+              WhatsApp or email.
+            </>
+          ) : (
+            <>
+              Commercial structuring, utility interconnection and field engineering — one desk,
+              with project-specific follow-up after your enquiry is received.
+            </>
+          )
         }
         actions={
-          <>
+          isAssessment ? (
             <a href="#dispatch" className="g-btn">
-              Request a briefing
+              Prepare your assessment request
             </a>
-            <a
-              href={getNetsoWhatsAppUrl(
-                "Hello Tazwar, reaching out from the Netso contact page to discuss our industrial rooftop solar requirements.",
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="g-btn g-btn--ghost"
-            >
-              <WhatsAppIcon className="h-4 w-4 shrink-0" />
-              WhatsApp the desk
-            </a>
-          </>
+          ) : (
+            <>
+              <a href="#dispatch" className="g-btn">
+                Request a briefing
+              </a>
+              <a
+                href={getNetsoWhatsAppUrl(
+                  "Hello Tazwar, reaching out from the Netso contact page to discuss our industrial rooftop solar requirements.",
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="g-btn g-btn--ghost"
+              >
+                <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                WhatsApp the desk
+              </a>
+            </>
+          )
         }
         meta={
           <>
@@ -107,7 +131,9 @@ export default function ContactPage() {
           <div className="space-y-4">
             <Reveal>
               <Panel className="p-7">
-                <h2 className="g-display text-[22px]">Contact Netso Energy</h2>
+                <h2 className="g-display text-[22px]">
+                  {isAssessment ? "Contact Netso directly" : "Contact Netso Energy"}
+                </h2>
                 <p className="g-label mt-2 !text-[9px] text-[rgba(255,250,240,0.45)]">
                   Transo Ltd trading as Netso Energy
                 </p>
@@ -198,9 +224,13 @@ export default function ContactPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
-                    <h2 className="g-display text-[24px]">Request an executive briefing</h2>
+                    <h2 className="g-display text-[24px]">
+                      {isAssessment ? "Prepare your assessment request" : "Request an executive briefing"}
+                    </h2>
                     <p className="g-label mt-2 !text-[9px] text-[var(--g-gold)]">
-                      Confidential preliminary rooftop feasibility
+                      {isAssessment
+                        ? "Review your details, then send through WhatsApp or email"
+                        : "Confidential preliminary rooftop feasibility"}
                     </p>
                   </div>
 
@@ -289,11 +319,17 @@ export default function ContactPage() {
                     className="g-btn w-full disabled:opacity-50"
                   >
                     <Send className="h-4 w-4" />
-                    {loading ? "Sending…" : "Dispatch feasibility request"}
+                    {loading
+                      ? "Sending…"
+                      : isAssessment
+                        ? "Review enquiry & contact options"
+                        : "Dispatch feasibility request"}
                   </button>
 
                   <p className="text-center text-[10.5px] leading-relaxed text-[rgba(255,250,240,0.3)]">
-                    This form saves a local draft only. To contact Netso, complete the WhatsApp handoff on the next screen.
+                    {isAssessment
+                      ? "This form does not send information to Netso. Device saving is optional. Unsaved entries are lost when you leave or reload."
+                      : "This form saves a local draft only. To contact Netso, complete the WhatsApp handoff on the next screen."}
                   </p>
                 </form>
               )}

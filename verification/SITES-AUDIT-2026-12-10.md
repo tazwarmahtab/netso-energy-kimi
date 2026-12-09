@@ -133,3 +133,43 @@ browser parity, independent tests, and explicit release approval.
 - `home-1440-scrolled.png` 97a88fbd9b0e7702d041c8f59a2633c8
 - `home-390-ready.png` 6a42dcd79a23a7d386e27721e8931a1c
 - `home-390-top.png` (boot-loader frame) 20026b51789ed90d0b4c29e6edea09f0
+
+## Phase 2 implementation (2026-12-10, candidate branch only)
+
+Route parity and brand alignment, test-first (`app/scripts/routes-parity.test.mjs`,
+red: 17 pass / 5 fail before implementation):
+
+- New `app/src/pages/HowItWorks.tsx` at `/how-it-works`: live process
+  structure (Assess, Agree the commercial lane with CAPEX/OPEX lender order,
+  Design and build, Operate), semantic responsibilities table, closing
+  links to `/request-assessment` and `/home-pergola`. Copy qualified;
+  passes the claims gate (`verification/claims.mjs`).
+- `/request-assessment` as a `variant="assessment"` of the existing
+  privacy-first `ContactPage` (live-matched hero, form heading, submit
+  label, and no-send note). Mechanism unchanged: local draft, then
+  WhatsApp handoff. Default `/contact` framing verified intact.
+  Known remaining field-parity gaps vs live: route-select field,
+  one-of email/phone validation, optional site-information toggles.
+- `Brand.tsx` sample/tagline and root `README.md` tagline aligned to the
+  approved hero ("Your roof. A new energy asset."). Legacy unrouted
+  `Home`/`CanvasHero` copy left untouched (preserved in git history).
+- Discoverability: footer Platform links, Solutions "Request assessment"
+  CTA now targets `/request-assessment`, sitemap gained `/how-it-works`
+  and `/request-assessment`, staging QA/observatory route lists updated.
+- Candidate-wide known gap (unchanged): static single `<title>` for all
+  routes; live has per-route titles. Needs a title-manager pass.
+
+Verification: app tests 22/22, verification tests 25/25, `npm run build`
+passes, ESLint clean on changed files. Browser QA against the local
+production build (vite preview): `/how-it-works`, `/request-assessment`,
+`/contact`, `/brand`, `/` render with correct H1s, no horizontal overflow
+at 1440px or 390px, responsibility table legible, no non-200 requests in
+session. Desktop hero title blur in one early capture was reveal-animation
+timing (settled frame: opacity 1, filter none).
+
+Phase 2 evidence (`verification/evidence-phase2-2026-12-10/`):
+
+- `how-it-works-1440-settled.png` 1adf4318a3398d7ec95971214e0c25fb
+- `how-it-works-1440-table.png` 7473c15f718c53febb40c76ccebb7581
+- `how-it-works-390.png` a36f71f8ce4274fa4d0a995d957a5783
+- `request-assessment-1440.png` d7ac1c3ed567d6ee986fb7d1b491ab90

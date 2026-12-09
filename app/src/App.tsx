@@ -20,6 +20,7 @@ const Brand = lazy(() => import("./pages/Brand"));
 const InsightsPage = lazy(() => import("./pages/Insights"));
 const CareersPage = lazy(() => import("./pages/Careers"));
 const ContactPage = lazy(() => import("./pages/Contact"));
+const HowItWorksPage = lazy(() => import("./pages/HowItWorks"));
 const Licenses = lazy(() => import("./pages/Licenses"));
 const Legal = lazy(() => import("./pages/Legal"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -104,6 +105,8 @@ export default function App() {
           <Route path="/opex" element={<SolutionsPage route="opex" />} />
           <Route path="/homes" element={<SolutionsPage route="homes" />} />
           <Route path="/home-pergola" element={<SolutionsPage route="homes" />} />
+          <Route path="/how-it-works" element={<HowItWorksPage />} />
+          <Route path="/request-assessment" element={<ContactPage variant="assessment" />} />
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route path="/partners" element={<Partners />} />
           <Route path="/about" element={<About />} />

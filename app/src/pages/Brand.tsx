@@ -104,7 +104,7 @@ function Swatch({ t }: { t: Token }) {
 const TYPE_ROWS = [
   {
     role: "Display",
-    sample: "Your roof. Now an energy asset.",
+    sample: "Your roof. A new energy asset.",
     spec: "Archivo · variable width 78 · weight 520 · tracking −0.032em · leading 0.92",
     cls: "g-display text-[clamp(2rem,4.6vw,3.4rem)]",
   },
@@ -141,7 +141,7 @@ const TYPE_ROWS = [
 
 const TAGLINES = [
   { k: "Manifesto", v: "The sky is already working.", d: "The sun delivers irradiance continuously and for free. Netso builds the asset that harvests it. The line is about the resource, not about us." },
-  { k: "Asset framing", v: "Your roof. Now an energy asset.", d: "The commercial proposition stated as a change of state: a non-performing slab becomes a metered revenue line." },
+  { k: "Asset framing", v: "Your roof. A new energy asset.", d: "The commercial proposition stated as a change of state: a non-performing slab becomes a metered revenue line." },
   { k: "Sign-off", v: "Power on.", d: "The executive close. Two words, no exclamation mark, no gradient." },
   { k: "Discipline", v: "Evidence over adjectives.", d: "Every claim on the site is a regulator's figure, a contract term, or a number we will defend in a credit committee. Modelled output is labelled modelled." },
 ];

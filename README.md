@@ -1,6 +1,6 @@
 # NETSO°ENERGY
 
-> **Your roof. Now an energy asset.**  
+> **Your roof. A new energy asset.**  
 > Institutional C&I rooftop solar infrastructure for Bangladesh's industrial textile and manufacturing corridors.
 
 [![Vite](https://img.shields.io/badge/Vite-7.3.6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
