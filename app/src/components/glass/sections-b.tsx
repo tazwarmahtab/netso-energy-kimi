@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import { GhostLink, GoldLink, Panel, Reveal, SectionHead } from "./primitives";
 import { useInView } from "../../hooks/useInView";
-import panels from "../../assets/panels-closeup.jpg";
-import aerial from "../../assets/neighborhood-aerial.jpg";
+import panels from "../../assets/panels-closeup.webp";
+import aerial from "../../assets/neighborhood-aerial.webp";
 
 /* ========================================================================== */
 /*  OPERATIONS — a sequence, not a feature list                               */

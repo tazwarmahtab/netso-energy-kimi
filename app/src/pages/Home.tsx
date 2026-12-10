@@ -17,9 +17,9 @@ import { CinematicIntro } from "../components/CinematicIntro";
 import { MarqueeTicker } from "../components/MarqueeTicker";
 import { RMGEdgeSection } from "../components/RMGEdgeSection";
 import { SectionBridge } from "../components/SectionBridge";
-import solarRoof from "../assets/solar-roof-dusk.jpg";
-import panels from "../assets/panels-closeup.jpg";
-import aerial from "../assets/neighborhood-aerial.jpg";
+import solarRoof from "../assets/solar-roof-dusk.webp";
+import panels from "../assets/panels-closeup.webp";
+import aerial from "../assets/neighborhood-aerial.webp";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 

@@ -4,11 +4,11 @@ import { Panel, Reveal } from "../components/glass/primitives";
 import { GlassShell, PageHero } from "../components/glass/shell";
 import { SunMark, type MarkVariant } from "../components/Wordmark";
 import { useAssessModal } from "../hooks/useAssessModal";
-import heroHouse from "../assets/hero-house.jpg";
-import solarRoof from "../assets/solar-roof-dusk.jpg";
-import inverters from "../assets/battery-wall.jpg";
-import aerial from "../assets/neighborhood-aerial.jpg";
-import panels from "../assets/panels-closeup.jpg";
+import heroHouse from "../assets/hero-house.webp";
+import solarRoof from "../assets/solar-roof-dusk.webp";
+import inverters from "../assets/battery-wall.webp";
+import aerial from "../assets/neighborhood-aerial.webp";
+import panels from "../assets/panels-closeup.webp";
 
 const SECTIONS = [
   { id: "welcome", n: "00", t: "Welcome" },

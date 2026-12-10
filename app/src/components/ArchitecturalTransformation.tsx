@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Sun, Moon, Shield, Award, Sparkles, ArrowRight } from "lucide-react";
 import { FadeUp } from "./Reveal";
-import dayHq from "../assets/bangladeshi-solar-hq-day.jpg";
-import duskHq from "../assets/bangladeshi-solar-hq-dusk.jpg";
+import dayHq from "../assets/bangladeshi-solar-hq-day.webp";
+import duskHq from "../assets/bangladeshi-solar-hq-dusk.webp";
 
 interface ArchitecturalTransformationProps {
   onOpenAssessment: () => void;

@@ -13,9 +13,9 @@ import { getNetsoWhatsAppUrl, WhatsAppIcon } from "../components/ui/WhatsAppIcon
 import { Panel, Reveal } from "../components/glass/primitives";
 import { GlassShell, PageCTA, PageHero, PageSection, SpecList } from "../components/glass/shell";
 import { useInView } from "../hooks/useInView";
-import panels from "../assets/panels-closeup.jpg";
-import inverters from "../assets/battery-wall.jpg";
-import roof from "../assets/solar-roof-dusk.jpg";
+import panels from "../assets/panels-closeup.webp";
+import inverters from "../assets/battery-wall.webp";
+import roof from "../assets/solar-roof-dusk.webp";
 
 /* ------------------------------------------------------------------------- */
 /*  How it works 01–04                                                        */

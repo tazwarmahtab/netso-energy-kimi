@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Panel, Reveal } from "../components/glass/primitives";
 import { GlassShell, PageCTA, PageHero, PageSection } from "../components/glass/shell";
-import aerial from "../assets/neighborhood-aerial.jpg";
+import aerial from "../assets/neighborhood-aerial.webp";
 
 const MEANS = [
   {

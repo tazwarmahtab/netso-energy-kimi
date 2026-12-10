@@ -207,3 +207,33 @@ verified working via snapshot/DOM click on the button itself.
 Evidence (`verification/evidence-phase3-2026-12-10/`, test data only):
 
 - `assessment-form-expanded-scoped.png` a3572ba27fd199ba0c95213aba6d4a1c
+
+## Phase 4 implementation (2026-12-10, candidate branch only)
+
+OG asset and photo-weight pass, test-first
+(`app/scripts/og-perf-parity.test.mjs`, red: 25 pass / 2 fail before):
+
+- New `app/public/og-image.jpg` (1200x630, 101KB): browser-rendered card
+  using the site's dusk pergola photo, Archivo headline "Your roof. A new
+  energy asset.", brand line, and qualified subline. `og:image` and
+  `twitter:image` now point at its absolute production URL; the small
+  mark remains only as the favicon.
+- All eight `app/src/assets/*.jpg` photos converted to WebP (quality 80,
+  max width 1920) and imports rewired in 7 files; JPEGs removed.
+  Source total 3,299KB -> 1,122KB (-66%). Largest wins:
+  bangladeshi-solar-hq-dusk 895KB -> 141KB, day 794KB -> 161KB,
+  solar-roof-dusk (homepage hero) 230KB -> 102KB.
+- Remaining known weight (Phase 5 candidates, unchanged here): main JS
+  chunk 677KB (220KB gzip, pre-existing >500KB warning), public
+  `frames/` + `ops-frames/` (~30MB of sequence frames copied verbatim),
+  `netso-operations.mp4` 1.7MB. Needs a streaming/poster/lazy strategy,
+  not a blind conversion.
+
+Verification: app tests 27/27, verification tests 25/25, build passes,
+ESLint clean on changed files. Browser QA on the local production build:
+0 broken images across `/`, `/product`, `/about`, `/brand`,
+`/how-it-works`; WebP homepage hero visually identical; `og:image` /
+`twitter:image` meta correct in DOM; `/og-image.jpg` served 200.
+Evidence (`verification/evidence-phase4-2026-12-10/`):
+
+- `home-1440-webp-hero.png` 6ae12cb1a0d2ea9013d57f40acd9c52e

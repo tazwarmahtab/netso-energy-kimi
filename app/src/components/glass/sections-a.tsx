@@ -11,9 +11,9 @@ import {
   Reveal,
   SectionHead,
 } from "./primitives";
-import pergola from "../../assets/solar-roof-dusk.jpg";
-import hqDay from "../../assets/bangladeshi-solar-hq-day.jpg";
-import hqDusk from "../../assets/bangladeshi-solar-hq-dusk.jpg";
+import pergola from "../../assets/solar-roof-dusk.webp";
+import hqDay from "../../assets/bangladeshi-solar-hq-day.webp";
+import hqDusk from "../../assets/bangladeshi-solar-hq-dusk.webp";
 
 gsap.registerPlugin(ScrollTrigger);
 
