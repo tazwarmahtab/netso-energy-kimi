@@ -33,6 +33,22 @@ test("og:image is an absolute 1200x630 jpg (not the small mark)", () => {
   assert.ok(kb > 20 && kb < 400, `og-image.jpg should be a real image under 400KB, got ${kb.toFixed(0)}KB`);
 });
 
+test("dead legacy media is quarantined out of the deployable public dir", () => {
+  const pub = (rel) => new URL(`../public/${rel}`, import.meta.url);
+  assert.equal(existsSync(pub("assets/frames")), false, "legacy frames must not ship in dist");
+  assert.equal(existsSync(pub("assets/ops-frames")), false, "legacy ops-frames must not ship in dist");
+  assert.equal(existsSync(pub("assets/netso-operations.mp4")), false, "unreferenced mp4 must not ship");
+  const quarantined = new URL("../../legacy-assets/quarantine-2026-12-10/frames/f001.jpg", import.meta.url);
+  assert.ok(existsSync(quarantined), "quarantined frames must be preserved for restore");
+});
+
+test("FeasibilityModal is lazy-loaded, not in the initial bundle graph", () => {
+  const glass = read("../src/pages/Glass.tsx");
+  const shell = read("../src/components/glass/shell.tsx");
+  assert.match(glass, /lazy\(\(\) => import\("\.\.\/components\/FeasibilityModal"\)\)/);
+  assert.match(shell, /lazy\(\(\) => import\("\.\.\/FeasibilityModal"\)\)/);
+});
+
 test("hero and section photos ship as WebP within size budgets", () => {
   assert.match(sectionsA, /solar-roof-dusk\.webp/);
   const budgets = [

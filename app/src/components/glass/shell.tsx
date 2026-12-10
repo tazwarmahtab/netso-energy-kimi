@@ -1,11 +1,12 @@
-import { useEffect, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
-import FeasibilityModal from "../FeasibilityModal";
 import { useSmoothScroll } from "../../hooks/useSmoothScroll";
 import { GhostLink, GoldLink, Panel, Reveal } from "./primitives";
 import { GlassNav } from "./sections-a";
 import { GlassFooter } from "./sections-b";
 import "../../styles/glass.css";
+
+const FeasibilityModal = lazy(() => import("../FeasibilityModal"));
 
 /**
  * Inner-page shell.
@@ -38,8 +39,10 @@ export function GlassShell({
       <GlassNav onAssess={onAssess} onHome={false} />
       <main id="content">{children}</main>
       <GlassFooter />
-      {modalOpen !== undefined && closeModal ? (
-        <FeasibilityModal isOpen={modalOpen} onClose={closeModal} />
+      {modalOpen && closeModal ? (
+        <Suspense fallback={null}>
+          <FeasibilityModal isOpen={modalOpen} onClose={closeModal} />
+        </Suspense>
       ) : null}
     </div>
   );

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import FeasibilityModal from "../components/FeasibilityModal";
+import { Suspense, lazy, useState } from "react";
 import { EnergyEcosystem } from "../components/glass/EnergyEcosystem";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
 import {
@@ -19,6 +18,8 @@ import {
   GlassProof,
 } from "../components/glass/sections-b";
 import "../styles/glass.css";
+
+const FeasibilityModal = lazy(() => import("../components/FeasibilityModal"));
 
 /**
  * NETSO GLASS — the v3 homepage.
@@ -51,10 +52,11 @@ export default function Glass() {
 
       <GlassFooter />
 
-      <FeasibilityModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-      />
+      {isModalOpen && (
+        <Suspense fallback={null}>
+          <FeasibilityModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+        </Suspense>
+      )}
     </div>
   );
 }

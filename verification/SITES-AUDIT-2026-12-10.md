@@ -237,3 +237,37 @@ ESLint clean on changed files. Browser QA on the local production build:
 Evidence (`verification/evidence-phase4-2026-12-10/`):
 
 - `home-1440-webp-hero.png` 6ae12cb1a0d2ea9013d57f40acd9c52e
+
+## Phase 5 implementation (2026-12-10, candidate branch only)
+
+Dead-media quarantine and modal code-splitting. Findings first: both
+sequence-frame sets (`frames/` 240 JPGs, `ops-frames/` 236 JPGs) are
+referenced only by the unrouted legacy `Home` page (`CanvasHero`,
+`OperationsScroller`); neither MP4 (`netso-operations.mp4` public,
+`pergola-dusk.mp4` in src assets) is referenced anywhere in `app/src`.
+Vite nevertheless copied ~32MB of this into every build.
+
+- Quarantined (moved, not deleted) to
+  `legacy-assets/quarantine-2026-12-10/` with restore instructions in its
+  `QUARANTINE-README.md`: `frames/`, `ops-frames/`,
+  `netso-operations.mp4`, `pergola-dusk.mp4`. Git detects the moves as
+  renames; recovery is a move back, or git history.
+- `FeasibilityModal` (framer-motion + Radix Dialog) is now `React.lazy`
+  in both mount points (`Glass.tsx`, `glass/shell.tsx`) and mounts only
+  when opened. Trade-off: no exit animation on close (parent unmounts);
+  Esc/close still work via Radix `onClose`.
+
+Measured: `dist/` 34MB -> 2.4MB after a clean rebuild; main chunk
+677KB -> 620KB (220KB -> 204KB gzip), with `FeasibilityModal` split into
+its own 57KB (17KB gzip) async chunk. The >500KB main-chunk warning
+remains: framer-motion/Reveal primitives are used across the Glass tree,
+so further splitting needs a bundle-graph pass, not another lazy import.
+
+Verification: app tests 29/29 (incl. quarantine + lazy assertions),
+verification tests 25/25, build passes, ESLint clean on changed files.
+Browser QA on the local production build: modal chunk absent from
+performance resources before clicking "Assess my roof", present after;
+dialog renders and Esc closes it, on both the Glass homepage and a shell
+page (`/about`). Evidence:
+
+- `verification/evidence-phase5-2026-12-10/home-modal-open.png` 6b0e3ef9a58f098dddd441d2465392bf
