@@ -271,3 +271,31 @@ dialog renders and Esc closes it, on both the Glass homepage and a shell
 page (`/about`). Evidence:
 
 - `verification/evidence-phase5-2026-12-10/home-modal-open.png` 6b0e3ef9a58f098dddd441d2465392bf
+
+## Phase 6 implementation (2026-12-10, candidate branch only)
+
+Bundle-graph pass on the main chunk (sourcemap analysis of the Phase 5
+build, source sizes): react-dom 620KB, gsap 367KB, react-router 366KB,
+motion-dom 344KB, framer-motion 120KB, tailwind-merge 103KB, app src
+70KB, lenis 32KB. The Glass tree's own Reveal uses IntersectionObserver,
+not framer-motion; the only eager framer-motion importer left in the
+initial graph was the global `FloatingWhatsApp` pill (`App.tsx`).
+
+- `FloatingWhatsApp` is now `React.lazy` in `App.tsx` (Suspense null
+  fallback). Its framer-motion stack moved to an async shared chunk
+  (`proxy-*.js`, 125KB) fetched with the pill after first paint.
+  Measured clean rebuild: main chunk 620KB -> 487KB raw
+  (204KB -> 159KB gzip), now under the 500KB warning threshold.
+  GSAP stays in the initial chunk legitimately (hero parallax in
+  `sections-a.tsx` + smooth-scroll hook); lazy-loading Lenis alone
+  would save only ~10KB minified and was not done.
+- Behaviour unchanged: the pill still appears only after scrolling past
+  300px (existing component logic), verified in browser QA.
+
+Verification: app tests 30/30 (incl. lazy-pill assertion), verification
+tests 25/25, build passes with no chunk-size warning, ESLint clean on
+changed files. Browser QA on the local production build: homepage hero
+and title intact, pill absent at top and present after scrolling 700px,
+assessment modal still opens and Esc closes. Evidence:
+
+- `verification/evidence-phase6-2026-12-10/home-scrolled-pill.png` 4a8ba2b05ed2c52c5b2e9b6ccb78c2ac

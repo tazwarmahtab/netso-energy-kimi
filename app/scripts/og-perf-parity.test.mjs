@@ -49,6 +49,12 @@ test("FeasibilityModal is lazy-loaded, not in the initial bundle graph", () => {
   assert.match(shell, /lazy\(\(\) => import\("\.\.\/FeasibilityModal"\)\)/);
 });
 
+test("FloatingWhatsApp (framer-motion) is lazy, not in the initial bundle graph", () => {
+  const app = read("../src/App.tsx");
+  assert.doesNotMatch(app, /^import \{ FloatingWhatsApp \} from/m);
+  assert.match(app, /const FloatingWhatsApp = lazy\(/);
+});
+
 test("hero and section photos ship as WebP within size budgets", () => {
   assert.match(sectionsA, /solar-roof-dusk\.webp/);
   const budgets = [

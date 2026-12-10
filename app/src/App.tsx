@@ -1,7 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import Glass from "./pages/Glass";
-import { FloatingWhatsApp } from "./components/FloatingWhatsApp";
 
 /**
  * Route table.
@@ -21,6 +20,9 @@ const InsightsPage = lazy(() => import("./pages/Insights"));
 const CareersPage = lazy(() => import("./pages/Careers"));
 const ContactPage = lazy(() => import("./pages/Contact"));
 const HowItWorksPage = lazy(() => import("./pages/HowItWorks"));
+const FloatingWhatsApp = lazy(() =>
+  import("./components/FloatingWhatsApp").then((m) => ({ default: m.FloatingWhatsApp })),
+);
 const Licenses = lazy(() => import("./pages/Licenses"));
 const Legal = lazy(() => import("./pages/Legal"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -152,7 +154,9 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-      <FloatingWhatsApp />
+      <Suspense fallback={null}>
+        <FloatingWhatsApp />
+      </Suspense>
     </>
   );
 }
