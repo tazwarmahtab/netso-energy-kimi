@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import {
   CheckCircle2,
   Clock,
@@ -18,6 +19,13 @@ const FIELD =
 
 const LABEL = "mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-[rgba(255,250,240,0.55)]";
 
+const ROUTE_OPTIONS = [
+  { value: "capex", label: "CAPEX — own the plant" },
+  { value: "opex", label: "OPEX — buy the power" },
+  { value: "home-pergola", label: "Home pergola" },
+  { value: "not-sure", label: "Not sure — help me choose" },
+] as const;
+
 export default function ContactPage({
   variant = "contact",
 }: {
@@ -33,24 +41,52 @@ export default function ContactPage({
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [routeInterest, setRouteInterest] = useState("");
+  const [showSiteInfo, setShowSiteInfo] = useState(false);
+  const [roofArea, setRoofArea] = useState("");
+  const [monthlySpend, setMonthlySpend] = useState("");
+  const [saveDraft, setSaveDraft] = useState(false);
+
+  const routeLabel =
+    ROUTE_OPTIONS.find((o) => o.value === routeInterest)?.label ?? routeInterest;
+
+  const whatsappMessage = [
+    "Rooftop assessment enquiry",
+    `Name: ${name}`,
+    orgName ? `Organisation: ${orgName}` : null,
+    email ? `Email: ${email}` : null,
+    phone ? `Phone: ${phone}` : null,
+    isAssessment && routeInterest ? `Route: ${routeLabel}` : null,
+    isAssessment && roofArea ? `Approximate roof area (sq ft): ${roofArea}` : null,
+    isAssessment && monthlySpend ? `Monthly electricity bill (BDT): ${monthlySpend}` : null,
+    `Message: ${message}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAssessment && !email.trim() && !phone.trim()) {
+      setSubmitError("Enter an email address or WhatsApp phone number. Only one is needed.");
+      return;
+    }
     setLoading(true);
     setSubmitError("");
 
     try {
-      const result = await recordLeadForDispatch({
-        contactName: name,
-        orgName: orgName || "Contact Inquiry",
-        email,
-        phone,
-        facilityType: "commercial",
-        roofArea: "",
-        monthlySpend: "",
-        notes: message,
-      });
-      if (!result.success) throw new Error(result.message);
+      if (!(isAssessment && !saveDraft)) {
+        const result = await recordLeadForDispatch({
+          contactName: name,
+          orgName: orgName || "Contact Inquiry",
+          email,
+          phone,
+          facilityType: isAssessment && routeInterest ? routeInterest : "commercial",
+          roofArea: isAssessment ? roofArea : "",
+          monthlySpend: isAssessment ? monthlySpend : "",
+          notes: message,
+        });
+        if (!result.success) throw new Error(result.message);
+      }
       setSubmitted(true);
     } catch (err) {
       console.error("Submission failed", err);
@@ -203,12 +239,42 @@ export default function ContactPage({
               {submitted ? (
                 <div className="py-10 text-center">
                   <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-400" />
-                  <h3 className="g-display mt-4 text-[24px]">Request recorded</h3>
+                  <h3 className="g-display mt-4 text-[24px]">
+                    {isAssessment ? "Review your enquiry" : "Request recorded"}
+                  </h3>
                   <p className="g-body mx-auto mt-3 max-w-[42ch]">
-                    Your details have been saved on this device only. They have not been sent to Netso. Open WhatsApp below and send the prepared message to complete your enquiry.
+                    {isAssessment
+                      ? "Review your details, then send them through WhatsApp or email using the prepared message below. Nothing has been sent yet."
+                      : "Your details have been saved on this device only. They have not been sent to Netso. Open WhatsApp below and send the prepared message to complete your enquiry."}
                   </p>
+                  {isAssessment && (
+                    <dl className="mx-auto mt-6 max-w-[46ch] space-y-2 text-left text-[13px] leading-relaxed">
+                      {routeInterest && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">Route</dt><dd>{routeLabel}</dd></div>
+                      )}
+                      <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">Name</dt><dd>{name}</dd></div>
+                      {orgName && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">Organisation</dt><dd>{orgName}</dd></div>
+                      )}
+                      {email && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">Email</dt><dd>{email}</dd></div>
+                      )}
+                      {phone && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">WhatsApp Phone</dt><dd>{phone}</dd></div>
+                      )}
+                      {roofArea && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">Roof area</dt><dd>{roofArea} sq ft</dd></div>
+                      )}
+                      {monthlySpend && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">Monthly bill</dt><dd>৳{monthlySpend}</dd></div>
+                      )}
+                      {message && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 text-[rgba(255,250,240,0.45)]">Message</dt><dd className="whitespace-pre-line">{message}</dd></div>
+                      )}
+                    </dl>
+                  )}
                   <a
-                    href={getNetsoWhatsAppUrl(`Rooftop assessment enquiry\nName: ${name}\nOrganisation: ${orgName}\nEmail: ${email}\nPhone: ${phone}\nMessage: ${message}`)}
+                    href={getNetsoWhatsAppUrl(whatsappMessage)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="g-btn mt-7"
@@ -234,10 +300,31 @@ export default function ContactPage({
                     </p>
                   </div>
 
+                  {isAssessment && (
+                    <div className="pt-2">
+                      <label className={LABEL} htmlFor="contact-lane">
+                        Which rooftop solar option interests you?
+                      </label>
+                      <select
+                        id="contact-lane"
+                        value={routeInterest}
+                        onChange={(e) => setRouteInterest(e.target.value)}
+                        className={FIELD}
+                      >
+                        <option value="">Choose a route</option>
+                        {ROUTE_OPTIONS.map((o) => (
+                          <option key={o.value} value={o.value}>
+                            {o.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
                   <div className="grid gap-5 pt-2 sm:grid-cols-2">
                     <div>
                       <label className={LABEL} htmlFor="contact-name">
-                        Contact name *
+                        {isAssessment ? "Name *" : "Contact name *"}
                       </label>
                       <input
                         id="contact-name"
@@ -245,22 +332,26 @@ export default function ContactPage({
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="e.g. Asif Rahman, Director"
+                        placeholder={isAssessment ? "Your name" : "e.g. Asif Rahman, Director"}
                         className={FIELD}
                       />
                     </div>
 
                     <div>
                       <label className={LABEL} htmlFor="contact-org">
-                        Company / mill *
+                        {isAssessment ? "Company / organisation (optional)" : "Company / mill *"}
                       </label>
                       <input
                         id="contact-org"
                         type="text"
-                        required
+                        required={!isAssessment}
                         value={orgName}
                         onChange={(e) => setOrgName(e.target.value)}
-                        placeholder="e.g. Paramount Textiles Ltd."
+                        placeholder={
+                          isAssessment
+                            ? "Your company or organisation"
+                            : "e.g. Paramount Textiles Ltd."
+                        }
                         className={FIELD}
                       />
                     </div>
@@ -269,12 +360,12 @@ export default function ContactPage({
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label className={LABEL} htmlFor="contact-email">
-                        Corporate email *
+                        {isAssessment ? "Email" : "Corporate email *"}
                       </label>
                       <input
                         id="contact-email"
                         type="email"
-                        required
+                        required={!isAssessment}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="director@company.com"
@@ -284,12 +375,12 @@ export default function ContactPage({
 
                     <div>
                       <label className={LABEL} htmlFor="contact-phone">
-                        WhatsApp number *
+                        {isAssessment ? "WhatsApp Phone" : "WhatsApp number *"}
                       </label>
                       <input
                         id="contact-phone"
                         type="tel"
-                        required
+                        required={!isAssessment}
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+880 1712 345678"
@@ -298,19 +389,101 @@ export default function ContactPage({
                     </div>
                   </div>
 
+                  {isAssessment && (
+                    <p className="text-[11px] leading-relaxed text-[rgba(255,250,240,0.4)]">
+                      Enter an email address or WhatsApp phone number. Only one is needed.
+                    </p>
+                  )}
+
+                  {isAssessment && (
+                    <div>
+                      <button
+                        type="button"
+                        aria-expanded={showSiteInfo}
+                        onClick={() => setShowSiteInfo((v) => !v)}
+                        className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--g-gold)] transition-colors hover:text-[var(--g-gold-hi)]"
+                      >
+                        Add site information (optional)
+                      </button>
+                      {showSiteInfo && (
+                        <>
+                          <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                            <div>
+                              <label className={LABEL} htmlFor="assessment-roof">
+                                Approximate roof area (sq ft, optional)
+                              </label>
+                              <input
+                                id="assessment-roof"
+                                type="number"
+                                min={1}
+                                max={100000000}
+                                step={1}
+                                value={roofArea}
+                                onChange={(e) => setRoofArea(e.target.value)}
+                                className={FIELD}
+                              />
+                            </div>
+                            <div>
+                              <label className={LABEL} htmlFor="assessment-spend">
+                                Monthly electricity bill (BDT, optional)
+                              </label>
+                              <input
+                                id="assessment-spend"
+                                type="number"
+                                min={1}
+                                max={1000000000}
+                                step="any"
+                                value={monthlySpend}
+                                onChange={(e) => setMonthlySpend(e.target.value)}
+                                className={FIELD}
+                              />
+                            </div>
+                          </div>
+                          <p className="mt-3 text-[11px] leading-relaxed text-[rgba(255,250,240,0.4)]">
+                            Estimates are welcome. Include your facility type and location below; no
+                            documents are needed for this initial request.
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  )}
+
                   <div>
                     <label className={LABEL} htmlFor="contact-message">
-                      Facility details / monthly energy spend
+                      {isAssessment ? "Your message and assessment goals" : "Facility details / monthly energy spend"}
                     </label>
                     <textarea
                       id="contact-message"
                       rows={4}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="e.g. 35,000 sq ft RCC rooftop in Gazipur, monthly bill approximately ৳12 Lakh, interested in a zero-CAPEX agreement."
+                      placeholder={
+                        isAssessment
+                          ? "Describe your roof, location, daytime electricity use and whether you want CAPEX, partner-funded OPEX or a home pergola."
+                          : "e.g. 35,000 sq ft RCC rooftop in Gazipur, monthly bill approximately ৳12 Lakh, interested in a zero-CAPEX agreement."
+                      }
                       className={`${FIELD} resize-none`}
                     />
                   </div>
+
+                  {isAssessment && (
+                    <label className="flex items-start gap-3 text-[12px] leading-relaxed text-[rgba(255,250,240,0.55)]">
+                      <input
+                        type="checkbox"
+                        checked={saveDraft}
+                        onChange={(e) => setSaveDraft(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[#c9a45c]"
+                      />
+                      <span>
+                        Save a draft on this device (optional). Leave unchecked on a shared
+                        device. You can review and send without saving. Read our{" "}
+                        <Link to="/legal/privacy-policy" className="underline decoration-[rgba(255,250,240,0.35)] underline-offset-2 transition-colors hover:text-[var(--g-gold-hi)]">
+                          privacy policy
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                  )}
 
                   {submitError && <p role="alert" className="text-sm text-red-300">{submitError}</p>}
                   <button

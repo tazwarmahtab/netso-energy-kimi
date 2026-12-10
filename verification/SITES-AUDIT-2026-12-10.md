@@ -173,3 +173,37 @@ Phase 2 evidence (`verification/evidence-phase2-2026-12-10/`):
 - `how-it-works-1440-table.png` 7473c15f718c53febb40c76ccebb7581
 - `how-it-works-390.png` a36f71f8ce4274fa4d0a995d957a5783
 - `request-assessment-1440.png` d7ac1c3ed567d6ee986fb7d1b491ab90
+
+## Phase 3 implementation (2026-12-10, candidate branch only)
+
+Form-field parity and per-route titles, test-first
+(`app/scripts/form-titles-parity.test.mjs`, red: 22 pass / 3 fail before):
+
+- Assessment variant now carries the live form contract: route select
+  (`contact-lane`: CAPEX / OPEX / Home pergola / Not sure), one-of
+  email-or-WhatsApp validation with the live helper/error copy, optional
+  organisation, expandable site-information fields (`assessment-roof`
+  sq ft, `assessment-spend` BDT) with the live estimates helper, live
+  message label/placeholder, and opt-in device-draft checkbox linking the
+  privacy policy. Unchecked draft skips local recording entirely and goes
+  straight to a review summary (route, contact channels, site info,
+  message) with the WhatsApp handoff; checked or default `/contact`
+  keeps the existing local-ledger behaviour. Default `/contact` labels
+  and validation unchanged.
+- Per-route `document.title` management in `App.tsx` (trailing-slash
+  normalised), using live-captured titles for ported routes and the same
+  pattern for candidate-only routes; unmatched paths get
+  "Page not found | Netso Energy".
+
+Verification: app tests 25/25, verification tests 25/25, build passes,
+ESLint clean on changed files. Browser QA on the local production build:
+all sampled titles correct (8 routes incl. 404); name-only submit shows
+the one-of error; email-only submit reaches review with route/roof/spend
+shown and no localStorage ledger entry; with the draft box checked the
+ledger receives exactly one entry (test entry removed afterwards).
+Initial site-info toggle QA failures were harness targeting (CSS
+uppercases the button label, breaking case-sensitive text search);
+verified working via snapshot/DOM click on the button itself.
+Evidence (`verification/evidence-phase3-2026-12-10/`, test data only):
+
+- `assessment-form-expanded-scoped.png` a3572ba27fd199ba0c95213aba6d4a1c

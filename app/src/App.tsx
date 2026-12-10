@@ -30,10 +30,41 @@ const NotFound = lazy(() => import("./pages/NotFound"));
  *  30-frame window (~500ms) was too tight on a slow connection. */
 const ANCHOR_RETRY_MS = 4000;
 
+/** Per-route document titles. Values mirror the live Sites titles captured
+ *  2026-12-10; candidate-only routes follow the same pattern. */
+const ROUTE_TITLES: Record<string, string> = {
+  "/": "Your roof. A new energy asset. | Netso Energy",
+  "/glass": "Your roof. A new energy asset. | Netso Energy",
+  "/classic": "Your roof. A new energy asset. | Netso Energy",
+  "/product": "Product | Netso Energy",
+  "/solutions": "CAPEX, OPEX and home pergola solutions | Netso Energy",
+  "/capex": "Own it — CAPEX | Netso Energy",
+  "/opex": "Buy the power — OPEX | Netso Energy",
+  "/homes": "Home rooftop — pergola | Netso Energy",
+  "/home-pergola": "Home rooftop — pergola | Netso Energy",
+  "/how-it-works": "How a Netso solar project works | Netso Energy",
+  "/request-assessment": "Request a roof assessment | Netso Energy",
+  "/calculator": "Illustrative solar calculator | Netso Energy",
+  "/partners": "Partner with Netso Energy | Netso Energy",
+  "/about": "About Netso Energy | Netso Energy",
+  "/brand": "Brand | Netso Energy",
+  "/insights": "Solar insights | Netso Energy",
+  "/careers": "Careers at Netso Energy | Netso Energy",
+  "/contact": "Contact Netso Energy | Netso Energy",
+  "/support": "Contact Netso Energy | Netso Energy",
+  "/licenses": "Project due diligence | Netso Energy",
+  "/legal/privacy-policy": "Privacy notice | Netso Energy",
+  "/legal/terms-of-service": "Website terms | Netso Energy",
+  "*": "Page not found | Netso Energy",
+};
+
 function ScrollManager() {
   const { pathname, hash } = useLocation();
 
   useEffect(() => {
+    const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+    document.title = ROUTE_TITLES[normalized] ?? ROUTE_TITLES["*"];
+
     if (hash) {
       let raf = 0;
       let cancelled = false;
