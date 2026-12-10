@@ -299,3 +299,48 @@ and title intact, pill absent at top and present after scrolling 700px,
 assessment modal still opens and Esc closes. Evidence:
 
 - `verification/evidence-phase6-2026-12-10/home-scrolled-pill.png` 4a8ba2b05ed2c52c5b2e9b6ccb78c2ac
+
+## Phase 7 implementation (2026-12-10, candidate branch only)
+
+Pre-launch gates: scroll-through legal/copy audit, canonical decision,
+calculator posture, dependency triage. Test-first
+(`app/scripts/prelaunch-parity.test.mjs`, red: 30 pass / 2 fail before):
+
+- Footer legal identity aligned: `© 2026 Transo Ltd, trading as Netso
+  Energy. All rights reserved.` (was `© 2026 Netso Energy · Bangladesh`),
+  matching the legal pages and live footer. Calculator CTA now targets
+  `/request-assessment` (was `/contact`), consistent with the live IA.
+- Calculator posture pinned by test: it remains an honest placeholder
+  ("No generic tariff, savings percentage or payback estimate is
+  offered", interactive model only after independent verification) with
+  no numeric inputs or percentage figures. There is no calculator math
+  to audit yet; building one remains gated on verified assumptions
+  (existing P0-04), not this pass.
+- `npm audit fix` applied (lockfile-only patch bumps, `package.json`
+  unchanged): cross-spawn (critical, dev transitive), react-router
+  (high, SSR advisories — candidate is a client SPA), minimatch (low,
+  dev transitive). Recount: 0 vulnerabilities. Tests/build re-verified
+  after the fix.
+- Canonical decision (recorded, not yet enforced): slash-less URLs are
+  canonical (sitemap and all internal links already slash-less).
+  `vercel.json` rewrites serve both slash variants as 200 today, so at
+  cutover the production host must 308-redirect slashed -> slash-less
+  (or the sitemap must flip) and be verified with `curl -I` on both
+  variants before launch. No config change made now: the deploy target
+  (Vercel vs Sites export) is not yet confirmed.
+
+Scroll audit (local production build, all 18 sitemap routes, desktop;
+mobile spot-checks on `/` and `/legal/privacy-policy`): every route
+renders its intended H1 with no horizontal overflow. Legal-entity scan:
+zero "Netso Energy Limited" / standalone "Netso Energy Ltd" on any route;
+footer identity verified present (case-insensitive — the footer is
+CSS-uppercased, which also caused a first-pass false negative, as with
+the Phase 3 toggle). Claims scan: no 30% discount, no "Netso
+finances/funds/owns", no payback offers. Residual hits are all qualified
+lane language or negations ("No method or existing roof warranty is
+guaranteed in advance", "not guaranteed by a generic webpage", calculator
+payback disclaimer). This is a text scan, not legal review; the
+scroll-through legal audit remains a launch gate with counsel.
+
+Verification: app tests 32/32, verification tests 25/25, build passes,
+ESLint clean on changed files, `npm audit` 0 vulnerabilities.

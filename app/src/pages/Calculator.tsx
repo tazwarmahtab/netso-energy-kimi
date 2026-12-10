@@ -37,7 +37,7 @@ export default function CalculatorPage() {
           </Reveal>
         </div>
         <p className="mt-8 max-w-[68ch] text-[13px] leading-relaxed text-[rgba(255,250,240,0.56)]">An interactive financial model will be offered only after its assumptions, input validation and calculations are independently verified. Request an assessment for project-specific figures.</p>
-        <Link to="/contact" className="g-btn mt-7">Request an assessment</Link>
+        <Link to="/request-assessment" className="g-btn mt-7">Request an assessment</Link>
       </section>
     </GlassShell>
   );

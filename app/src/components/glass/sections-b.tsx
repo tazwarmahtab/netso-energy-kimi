@@ -569,7 +569,7 @@ export function GlassFooter() {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-[rgba(255,250,240,0.07)] pt-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[rgba(255,250,240,0.3)]">
-            © 2026 Netso Energy · Bangladesh
+            © 2026 Transo Ltd, trading as Netso Energy. All rights reserved.
           </p>
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[rgba(255,250,240,0.3)]">
             Grid and tariff compliance requires site-specific review
